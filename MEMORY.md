@@ -171,6 +171,12 @@ immich-cull/
 │   └── App.{tsx,module.css} (updated with routing)
 ```
 
+#### Commit History
+
+1. **16ea6cd** - Phase 2 main implementation (burst grouping, routing, new pages)
+2. **aa267d6** - Fixed bottom buttons visibility and added Library/Groups header navigation
+3. **ad41ea3** - Centered stats text and made keyboard help modal scrollable
+
 #### Future Enhancements (deferred)
 - Enhanced review queue with keep/skip actions
 - Undo/redo mechanism for navigation history
@@ -228,12 +234,17 @@ bun run lint
 ## Git Repository
 
 - **Branch**: master
-- **Latest Commit**: e03ecd9 "feat: add non-destructive deletion queue with mark/commit/cancel workflow"
-- **Commit History**:
-  - d3cc274 "feat: implement Phase 1 - local image comparison tool"
-  - e890a12 "fix: reduce zoom sensitivity for smoother control"
-  - 1cfb391 "docs: update MEMORY.md with zoom sensitivity fix"
-  - e03ecd9 "feat: add non-destructive deletion queue"
+- **Latest Commit**: ad41ea3 "fix: center stats text and make keyboard help modal scrollable"
+- **Commit History** (most recent first):
+  - **ad41ea3** - "fix: center stats text and make keyboard help modal scrollable"
+  - **aa267d6** - "fix: restore bottom buttons visibility and add Groups navigation"
+  - **16ea6cd** - "feat: implement Phase 2 - time-based burst grouping with navigation"
+  - **de6cfde** - "feat: improve navigation and add trash service for deletions"
+  - **3ab042c** - "docs: update MEMORY.md with Phase 1 enhancement details"
+  - **e03ecd9** - "feat: add non-destructive deletion queue with mark/commit/cancel workflow"
+  - **1cfb391** - "docs: update MEMORY.md with zoom sensitivity fix"
+  - **e890a12** - "fix: reduce zoom sensitivity for smoother control"
+  - **d3cc274** - "feat: implement Phase 1 - local image comparison tool"
 - **Remote**: None configured yet
 
 ## Next Session Checklist
