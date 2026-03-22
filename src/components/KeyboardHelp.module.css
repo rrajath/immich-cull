@@ -23,9 +23,12 @@
   background: #121212;
   border: 1px solid rgba(245, 158, 11, 0.3);
   border-radius: 8px;
-  padding: 40px;
-  max-width: 600px;
+  padding: 32px;
+  max-width: 500px;
+  max-height: 80vh;
   width: 90%;
+  display: flex;
+  flex-direction: column;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(245, 158, 11, 0.1);
   animation: slideUp 0.3s ease-out;
 }
@@ -45,9 +48,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 32px;
-  padding-bottom: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
 }
 
 .title {
@@ -83,18 +87,42 @@
 .shortcuts {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  padding-right: 8px;
+}
+
+/* Custom scrollbar styling */
+.shortcuts::-webkit-scrollbar {
+  width: 6px;
+}
+
+.shortcuts::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.shortcuts::-webkit-scrollbar-thumb {
+  background: rgba(245, 158, 11, 0.3);
+  border-radius: 3px;
+}
+
+.shortcuts::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.5);
 }
 
 .shortcut {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px;
+  padding: 12px;
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 4px;
   transition: all 0.2s ease;
+  flex-shrink: 0;
 }
 
 .shortcut:hover {
@@ -126,12 +154,13 @@
 }
 
 .footer {
-  margin-top: 32px;
-  padding-top: 16px;
+  margin-top: 20px;
+  padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   text-align: center;
   font-family: 'IBM Plex Mono', 'Courier New', monospace;
   font-size: 11px;
   color: rgba(255, 255, 255, 0.4);
   letter-spacing: 0.5px;
+  flex-shrink: 0;
 }
