@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { ImageItem, PinnedState, ViewportState } from '../types';
+import { moveToTrash } from '../services/trashService';
 
 export interface UseImageComparerReturn {
   images: ImageItem[];
@@ -42,38 +43,68 @@ export function useImageComparer(): UseImageComparerReturn {
 
     if (pinnedState.pane === 'left') {
       // Left is pinned, navigate right
-      setRightIndex((prev) => Math.min(prev + 1, images.length - 1));
+      setRightIndex((prev) => {
+        let next = prev + 1;
+        // Skip if next would be same as pinned left
+        if (next === leftIndex && next < images.length - 1) {
+          next++;
+        }
+        return Math.min(next, images.length - 1);
+      });
     } else if (pinnedState.pane === 'right') {
       // Right is pinned, navigate left
-      setLeftIndex((prev) => Math.min(prev + 1, images.length - 1));
+      setLeftIndex((prev) => {
+        let next = prev + 1;
+        // Skip if next would be same as pinned right
+        if (next === rightIndex && next < images.length - 1) {
+          next++;
+        }
+        return Math.min(next, images.length - 1);
+      });
     } else {
       // Neither is pinned, move both forward
+      // Ensure we stop at last two different images
       setLeftIndex((prev) => {
-        const newLeft = Math.min(prev + 1, images.length - 1);
-        setRightIndex(Math.min(newLeft + 1, images.length - 1));
+        const maxLeft = Math.max(0, images.length - 2);
+        const newLeft = Math.min(prev + 1, maxLeft);
+        setRightIndex(newLeft + 1);
         return newLeft;
       });
     }
-  }, [images.length, pinnedState.pane]);
+  }, [images.length, pinnedState.pane, leftIndex, rightIndex]);
 
   const navigatePrevious = useCallback(() => {
     if (images.length === 0) return;
 
     if (pinnedState.pane === 'left') {
       // Left is pinned, navigate right backward
-      setRightIndex((prev) => Math.max(prev - 1, 0));
+      setRightIndex((prev) => {
+        let next = prev - 1;
+        // Skip if next would be same as pinned left
+        if (next === leftIndex && next > 0) {
+          next--;
+        }
+        return Math.max(next, 0);
+      });
     } else if (pinnedState.pane === 'right') {
       // Right is pinned, navigate left backward
-      setLeftIndex((prev) => Math.max(prev - 1, 0));
+      setLeftIndex((prev) => {
+        let next = prev - 1;
+        // Skip if next would be same as pinned right
+        if (next === rightIndex && next > 0) {
+          next--;
+        }
+        return Math.max(next, 0);
+      });
     } else {
       // Neither is pinned, move both backward
       setLeftIndex((prev) => {
         const newLeft = Math.max(prev - 1, 0);
-        setRightIndex(Math.min(newLeft + 1, images.length - 1));
+        setRightIndex(newLeft + 1);
         return newLeft;
       });
     }
-  }, [images.length, pinnedState.pane]);
+  }, [images.length, pinnedState.pane, leftIndex, rightIndex]);
 
   const togglePin = useCallback(() => {
     if (images.length === 0) return;
@@ -152,8 +183,14 @@ export function useImageComparer(): UseImageComparerReturn {
     });
   }, [images, leftIndex, rightIndex, pinnedState]);
 
-  const commitDeletions = useCallback(() => {
+  const commitDeletions = useCallback(async () => {
     if (markedForDeletion.size === 0) return;
+
+    // Get images to delete
+    const imagesToDelete = images.filter((img) => markedForDeletion.has(img.id));
+
+    // Move to trash (in Phase 1, this just revokes object URLs)
+    await moveToTrash(imagesToDelete);
 
     // Filter out marked images
     const newImages = images.filter((img) => !markedForDeletion.has(img.id));

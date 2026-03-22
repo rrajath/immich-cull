@@ -82,6 +82,8 @@ When implementing, consider:
    - Independent of image source
    - Serializable state for undo/redo
    - Eventually will trigger Immich API delete operations
+   - **Phase 1 browser limitation**: Cannot move actual files to trash due to browser security (File objects from input don't expose file paths). Deletion only removes from memory and revokes object URLs.
+   - **Phase 3**: Will use Immich API for server-side deletion
 
 3. **Keyboard shortcuts**: Centralized key mapping configuration
    - User-customizable bindings
