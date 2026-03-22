@@ -1,10 +1,53 @@
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ImmichAlbum } from '../services/immichService';
 import styles from './AlbumsListView.module.css';
 
 interface AlbumsListViewProps {
   albums: ImmichAlbum[];
-  getThumbnailUrl: (assetId: string) => string;
+  getThumbnailUrl: (assetId: string) => Promise<string>;
+}
+
+function AlbumThumbnail({ assetId, getThumbnailUrl, alt }: { assetId: string; getThumbnailUrl: (assetId: string) => Promise<string>; alt: string }) {
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    let objectUrl: string | null = null;
+
+    getThumbnailUrl(assetId)
+      .then((url) => {
+        if (mounted) {
+          objectUrl = url;
+          setThumbnailUrl(url);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load thumbnail:', err);
+        if (mounted) {
+          setError(true);
+        }
+      });
+
+    return () => {
+      mounted = false;
+      // Revoke object URL when component unmounts to free memory
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [assetId, getThumbnailUrl]);
+
+  if (error) {
+    return <div className={styles.placeholder}>📷</div>;
+  }
+
+  if (!thumbnailUrl) {
+    return <div className={styles.placeholder}>Loading...</div>;
+  }
+
+  return <img src={thumbnailUrl} alt={alt} className={styles.thumbnailImage} />;
 }
 
 export function AlbumsListView({ albums, getThumbnailUrl }: AlbumsListViewProps) {
@@ -45,10 +88,10 @@ export function AlbumsListView({ albums, getThumbnailUrl }: AlbumsListViewProps)
             >
               <div className={styles.thumbnail}>
                 {album.albumThumbnailAssetId ? (
-                  <img
-                    src={getThumbnailUrl(album.albumThumbnailAssetId)}
+                  <AlbumThumbnail
+                    assetId={album.albumThumbnailAssetId}
+                    getThumbnailUrl={getThumbnailUrl}
                     alt={album.albumName}
-                    className={styles.thumbnailImage}
                   />
                 ) : (
                   <div className={styles.placeholder}>📷</div>

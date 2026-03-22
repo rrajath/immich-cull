@@ -87,7 +87,7 @@ function AppContent() {
         result = await immichService.getAllAssets(page, 20);
       }
 
-      const newImages = immichService.assetsToImageItems(result.assets);
+      const newImages = await immichService.assetsToImageItems(result.assets);
 
       if (page === 1) {
         setImages(newImages);

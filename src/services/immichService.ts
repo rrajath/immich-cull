@@ -141,42 +141,70 @@ export class ImmichService {
   }
 
   /**
-   * Get asset thumbnail URL
+   * Fetch asset thumbnail as blob and return object URL
+   * This keeps the API key in headers (secure) instead of query params
    */
-  getAssetThumbnailUrl(assetId: string): string {
-    return `${this.baseUrl}/api/assets/${assetId}/thumbnail?size=preview&key=${this.config.apiKey}`;
+  async getAssetThumbnailUrl(assetId: string): Promise<string> {
+    const response = await fetch(`${this.baseUrl}/api/assets/${assetId}/thumbnail?size=preview`, {
+      headers: {
+        "x-api-key": this.config.apiKey,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch thumbnail: ${response.statusText}`);
+    }
+
+    const blob = await response.blob();
+    return URL.createObjectURL(blob);
   }
 
   /**
-   * Get full asset URL
+   * Fetch full asset as blob and return object URL
+   * This keeps the API key in headers (secure) instead of query params
    */
-  getAssetUrl(assetId: string): string {
-    return `${this.baseUrl}/api/assets/${assetId}/original?key=${this.config.apiKey}`;
+  async getAssetUrl(assetId: string): Promise<string> {
+    const response = await fetch(`${this.baseUrl}/api/assets/${assetId}/original`, {
+      headers: {
+        "x-api-key": this.config.apiKey,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch asset: ${response.statusText}`);
+    }
+
+    const blob = await response.blob();
+    return URL.createObjectURL(blob);
   }
 
   /**
    * Convert Immich assets to ImageItem format
    */
-  assetsToImageItems(assets: ImmichAsset[]): ImageItem[] {
-    return assets.map((asset) => {
-      // Extract timestamp - prefer EXIF dateTimeOriginal, fallback to localDateTime, then fileCreatedAt
-      let timestamp: number;
-      if (asset.exifInfo?.dateTimeOriginal) {
-        timestamp = new Date(asset.exifInfo.dateTimeOriginal).getTime();
-      } else if (asset.localDateTime) {
-        timestamp = new Date(asset.localDateTime).getTime();
-      } else {
-        timestamp = new Date(asset.fileCreatedAt).getTime();
-      }
+  async assetsToImageItems(assets: ImmichAsset[]): Promise<ImageItem[]> {
+    return Promise.all(
+      assets.map(async (asset) => {
+        // Extract timestamp - prefer EXIF dateTimeOriginal, fallback to localDateTime, then fileCreatedAt
+        let timestamp: number;
+        if (asset.exifInfo?.dateTimeOriginal) {
+          timestamp = new Date(asset.exifInfo.dateTimeOriginal).getTime();
+        } else if (asset.localDateTime) {
+          timestamp = new Date(asset.localDateTime).getTime();
+        } else {
+          timestamp = new Date(asset.fileCreatedAt).getTime();
+        }
 
-      return {
-        id: asset.id,
-        url: this.getAssetUrl(asset.id),
-        name: asset.originalFileName,
-        file: null as any, // Not applicable for Immich assets
-        timestamp,
-      };
-    });
+        const url = await this.getAssetUrl(asset.id);
+
+        return {
+          id: asset.id,
+          url,
+          name: asset.originalFileName,
+          file: null as any, // Not applicable for Immich assets
+          timestamp,
+        };
+      })
+    );
   }
 
   /**
