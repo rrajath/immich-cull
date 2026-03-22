@@ -3,8 +3,8 @@ export interface ImageItem {
   id: string;
   url: string;
   name: string;
-  file: File;
-  timestamp?: number; // For future burst grouping in Phase 2
+  file: File | null; // File object for local uploads, null for Immich assets
+  timestamp?: number; // Timestamp for burst grouping (Phase 2+)
 }
 
 // Viewport state for synchronized zoom/pan

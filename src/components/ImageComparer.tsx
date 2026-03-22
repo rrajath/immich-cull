@@ -8,11 +8,13 @@ import styles from './ImageComparer.module.css';
 
 interface ImageComparerProps {
   images: ImageItem[];
+  onDelete?: (imageIds: string[]) => Promise<void>;
+  onDeleteComplete?: (count: number) => void;
 }
 
-export function ImageComparer({ images }: ImageComparerProps) {
+export function ImageComparer({ images, onDelete, onDeleteComplete }: ImageComparerProps) {
   const [showHelp, setShowHelp] = useState(false);
-  const comparer = useImageComparer();
+  const comparer = useImageComparer(onDelete, onDeleteComplete);
 
   // Set images when they change
   if (images.length > 0 && comparer.images.length === 0) {

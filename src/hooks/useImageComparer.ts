@@ -27,7 +27,10 @@ const initialViewport: ViewportState = {
   offsetY: 0,
 };
 
-export function useImageComparer(): UseImageComparerReturn {
+export function useImageComparer(
+  onDelete?: (imageIds: string[]) => Promise<void>,
+  onDeleteComplete?: (count: number) => void
+): UseImageComparerReturn {
   const [images, setImages] = useState<ImageItem[]>([]);
   const [leftIndex, setLeftIndex] = useState(0);
   const [rightIndex, setRightIndex] = useState(1);
@@ -186,23 +189,40 @@ export function useImageComparer(): UseImageComparerReturn {
   const commitDeletions = useCallback(async () => {
     if (markedForDeletion.size === 0) return;
 
-    // Get images to delete
-    const imagesToDelete = images.filter((img) => markedForDeletion.has(img.id));
+    const deleteCount = markedForDeletion.size;
 
-    // Move to trash (in Phase 1, this just revokes object URLs)
-    await moveToTrash(imagesToDelete);
+    try {
+      // Use custom delete handler if provided (for Immich), otherwise use local trash service
+      if (onDelete) {
+        const imageIds = Array.from(markedForDeletion);
+        await onDelete(imageIds);
+      } else {
+        // Get images to delete
+        const imagesToDelete = images.filter((img) => markedForDeletion.has(img.id));
+        // Move to trash (in local mode, this just revokes object URLs)
+        await moveToTrash(imagesToDelete);
+      }
 
-    // Filter out marked images
-    const newImages = images.filter((img) => !markedForDeletion.has(img.id));
+      // Filter out marked images
+      const newImages = images.filter((img) => !markedForDeletion.has(img.id));
 
-    // Reset state
-    setImages(newImages);
-    setLeftIndex(0);
-    setRightIndex(Math.min(1, newImages.length - 1));
-    setPinnedState({ imageId: null, pane: null });
-    setMarkedForDeletion(new Set());
-    setViewport(initialViewport);
-  }, [images, markedForDeletion]);
+      // Reset state
+      setImages(newImages);
+      setLeftIndex(0);
+      setRightIndex(Math.min(1, newImages.length - 1));
+      setPinnedState({ imageId: null, pane: null });
+      setMarkedForDeletion(new Set());
+      setViewport(initialViewport);
+
+      // Call completion callback if provided
+      if (onDeleteComplete) {
+        onDeleteComplete(deleteCount);
+      }
+    } catch (error) {
+      console.error('Failed to commit deletions:', error);
+      // Don't reset state if deletion failed
+    }
+  }, [images, markedForDeletion, onDelete, onDeleteComplete]);
 
   const cancelDeletions = useCallback(() => {
     setMarkedForDeletion(new Set());

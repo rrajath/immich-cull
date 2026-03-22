@@ -1,0 +1,151 @@
+.container {
+  min-height: 100vh;
+  background: #0a0a0a;
+  padding: 2rem;
+}
+
+.header {
+  max-width: 1200px;
+  margin: 0 auto 3rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.backButton {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.875rem;
+  color: #f59e0b;
+  background: transparent;
+  border: 1px solid #f59e0b;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.backButton:hover {
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+  flex: 1;
+}
+
+.stats {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.875rem;
+  color: #9ca3af;
+}
+
+.empty {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: #6b7280;
+}
+
+.empty p {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1rem;
+  margin: 0.5rem 0;
+}
+
+.emptySubtext {
+  color: #4b5563 !important;
+  font-size: 0.875rem !important;
+}
+
+.grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 2rem;
+}
+
+.albumCard {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.albumCard:hover {
+  transform: translateY(-4px);
+}
+
+.albumCard:hover .thumbnail {
+  border-color: #f59e0b;
+}
+
+.thumbnail {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #2a2a2a;
+  transition: border-color 0.2s ease;
+  background: #1a1a1a;
+}
+
+.thumbnailImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  background: rgba(0, 0, 0, 0.8);
+  color: #f59e0b;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.25rem 0.625rem;
+  border-radius: 4px;
+  border: 1px solid #f59e0b;
+}
+
+.albumInfo {
+  margin-top: 0.75rem;
+}
+
+.albumName {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+  .header {
+    flex-wrap: wrap;
+  }
+
+  .title {
+    font-size: 1.5rem;
+    flex-basis: 100%;
+  }
+}

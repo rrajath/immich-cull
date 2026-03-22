@@ -1,7 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 import styles from './HomePage.module.css';
 
-export function HomePage() {
+interface HomePageProps {
+  immichConfigured?: boolean;
+}
+
+export function HomePage({ immichConfigured = false }: HomePageProps) {
   const navigate = useNavigate();
 
   return (
@@ -19,7 +23,9 @@ export function HomePage() {
           <div className={styles.icon}>📚</div>
           <h2 className={styles.optionTitle}>Library</h2>
           <p className={styles.optionDescription}>
-            Browse and compare all photos side-by-side
+            {immichConfigured
+              ? 'Browse and compare all assets from Immich'
+              : 'Browse and compare all photos side-by-side'}
           </p>
         </button>
 
@@ -30,9 +36,24 @@ export function HomePage() {
           <div className={styles.icon}>📸</div>
           <h2 className={styles.optionTitle}>Groups</h2>
           <p className={styles.optionDescription}>
-            View photos grouped by time
+            {immichConfigured
+              ? 'View assets grouped by time'
+              : 'View photos grouped by time'}
           </p>
         </button>
+
+        {immichConfigured && (
+          <button
+            className={`${styles.option} ${styles.albums}`}
+            onClick={() => navigate('/albums')}
+          >
+            <div className={styles.icon}>🎞️</div>
+            <h2 className={styles.optionTitle}>Albums</h2>
+            <p className={styles.optionDescription}>
+              Browse and cull photos by album
+            </p>
+          </button>
+        )}
       </div>
     </div>
   );

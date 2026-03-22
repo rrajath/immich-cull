@@ -91,6 +91,26 @@
   transform: translateY(-1px);
 }
 
+.settingsButton {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.settingsButton:hover {
+  background: rgba(156, 163, 175, 0.1);
+  border-color: rgba(156, 163, 175, 0.5);
+  transform: scale(1.1);
+}
+
 .uploadButton {
   padding: 12px 24px;
   background: rgba(245, 158, 11, 0.15);

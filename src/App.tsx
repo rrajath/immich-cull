@@ -1,33 +1,139 @@
-import { useState, useRef, useMemo } from 'react';
+import { useState, useRef, useMemo, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, useSearchParams } from 'react-router-dom';
 import { imageSource } from './services/imageSource';
+import { ImmichService, ImmichAlbum } from './services/immichService';
+import { configService } from './services/configService';
 import { groupImagesByTime } from './utils/burstGrouping';
 import { ImageItem, ImageGroup } from './types';
 import { HomePage } from './pages/HomePage';
 import { GroupsView } from './pages/GroupsView';
 import { LibraryPage } from './pages/LibraryPage';
+import { AlbumsListView } from './pages/AlbumsListView';
+import { SettingsModal, ImmichConfig } from './components/SettingsModal';
+import { Notification } from './components/Notification';
 import styles from './App.module.css';
+
+interface NotificationState {
+  message: string;
+  type: 'success' | 'error' | 'info';
+}
 
 function AppContent() {
   const [images, setImages] = useState<ImageItem[]>([]);
   const [isDragging, setIsDragging] = useState(false);
-  const [burstGapMinutes] = useState(30); // TODO: Add settings UI to configure this
+  const [burstGapMinutes] = useState(30);
+  const [showSettings, setShowSettings] = useState(false);
+  const [immichConfig, setImmichConfig] = useState<ImmichConfig | null>(null);
+  const [immichService, setImmichService] = useState<ImmichService | null>(null);
+  const [albums, setAlbums] = useState<ImmichAlbum[]>([]);
+  const [notification, setNotification] = useState<NotificationState | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+
+  // Load Immich config on mount
+  useEffect(() => {
+    const config = configService.load();
+    if (config) {
+      setImmichConfig(config);
+      const service = new ImmichService(config);
+      setImmichService(service);
+    }
+  }, []);
+
+  // Load albums when Immich is configured
+  useEffect(() => {
+    if (immichService) {
+      loadAlbums();
+    }
+  }, [immichService]);
+
+  // Load assets from Immich when configured
+  useEffect(() => {
+    if (immichService && images.length === 0) {
+      loadImmichAssets(1);
+    }
+  }, [immichService]);
+
+  const loadAlbums = async () => {
+    if (!immichService) return;
+
+    try {
+      const fetchedAlbums = await immichService.getAlbums();
+      setAlbums(fetchedAlbums);
+    } catch (error) {
+      showNotification(
+        error instanceof Error ? error.message : 'Failed to load albums',
+        'error'
+      );
+    }
+  };
+
+  const loadImmichAssets = async (page: number) => {
+    if (!immichService) return;
+
+    const albumId = searchParams.get('albumId');
+
+    try {
+      setLoadingMore(page > 1);
+
+      let result;
+      if (albumId) {
+        result = await immichService.getAlbumAssets(albumId, page, 20);
+      } else {
+        result = await immichService.getAllAssets(page, 20);
+      }
+
+      const newImages = immichService.assetsToImageItems(result.assets);
+
+      if (page === 1) {
+        setImages(newImages);
+      } else {
+        setImages((prev) => [...prev, ...newImages]);
+      }
+
+      setHasMore(result.hasMore);
+      setCurrentPage(page);
+    } catch (error) {
+      showNotification(
+        error instanceof Error ? error.message : 'Failed to load assets',
+        'error'
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const handleLoadMore = () => {
+    if (!loadingMore && hasMore) {
+      loadImmichAssets(currentPage + 1);
+    }
+  };
 
   // Group images by time
   const groups: ImageGroup[] = useMemo(() => {
     return groupImagesByTime(images, burstGapMinutes);
   }, [images, burstGapMinutes]);
 
-  // Get images for current group if groupId is in URL
+  // Get images for current group/album
   const currentGroupImages = useMemo(() => {
     const groupId = searchParams.get('groupId');
-    if (!groupId) return images;
+    const albumId = searchParams.get('albumId');
 
-    const group = groups.find((g) => g.id === groupId);
-    return group ? group.images : images;
+    if (albumId) {
+      // For albums, return all images (they're already filtered by album)
+      return images;
+    }
+
+    if (groupId) {
+      const group = groups.find((g) => g.id === groupId);
+      return group ? group.images : images;
+    }
+
+    return images;
   }, [searchParams, groups, images]);
 
   const handleFiles = async (files: FileList | null) => {
@@ -37,7 +143,6 @@ function AppContent() {
     const loadedImages = await imageSource.loadImages(fileArray);
     setImages(loadedImages);
 
-    // Navigate to library after loading images
     navigate('/library');
   };
 
@@ -62,12 +167,58 @@ function AppContent() {
   };
 
   const handleUploadClick = () => {
-    fileInputRef.current?.click();
+    if (immichConfig) {
+      // In Immich mode, reload assets
+      setImages([]);
+      setCurrentPage(1);
+      loadImmichAssets(1);
+    } else {
+      // In local mode, open file picker
+      fileInputRef.current?.click();
+    }
   };
 
   const handleDropzoneClick = () => {
     fileInputRef.current?.click();
   };
+
+  const handleSettingsSave = (config: ImmichConfig) => {
+    configService.save(config);
+    setImmichConfig(config);
+    const service = new ImmichService(config);
+    setImmichService(service);
+    setShowSettings(false);
+    setImages([]);
+    setCurrentPage(1);
+    showNotification('Immich configured successfully', 'success');
+
+    // Navigate to home page
+    navigate('/');
+  };
+
+  const showNotification = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
+    setNotification({ message, type });
+  };
+
+  const handleDelete = async (imageIds: string[]) => {
+    if (!immichService) return;
+
+    try {
+      await immichService.moveToTrash(imageIds);
+    } catch (error) {
+      showNotification(
+        error instanceof Error ? error.message : 'Failed to move assets to trash',
+        'error'
+      );
+      throw error; // Re-throw so useImageComparer knows it failed
+    }
+  };
+
+  const handleDeleteComplete = (count: number) => {
+    showNotification(`${count} ${count === 1 ? 'asset' : 'assets'} moved to trash`, 'success');
+  };
+
+  const hasContent = images.length > 0 || immichConfig !== null;
 
   return (
     <div className={styles.app}>
@@ -79,23 +230,36 @@ function AppContent() {
           </h1>
         </div>
         <div className={styles.headerActions}>
-          {images.length > 0 && (
+          {hasContent && (
             <>
+              <button className={styles.navButton} onClick={() => navigate('/')}>
+                Home
+              </button>
               <button className={styles.navButton} onClick={() => navigate('/library')}>
                 Library
               </button>
               <button className={styles.navButton} onClick={() => navigate('/groups')}>
                 Groups
               </button>
+              {immichConfig && (
+                <button className={styles.navButton} onClick={() => navigate('/albums')}>
+                  Albums
+                </button>
+              )}
             </>
           )}
-          <button className={styles.uploadButton} onClick={handleUploadClick}>
-            Load Images
+          <button className={styles.settingsButton} onClick={() => setShowSettings(true)}>
+            ⚙️
           </button>
+          {!immichConfig && (
+            <button className={styles.uploadButton} onClick={handleUploadClick}>
+              Load Images
+            </button>
+          )}
         </div>
       </header>
 
-      {images.length === 0 ? (
+      {!hasContent ? (
         <div className={styles.dropzone}>
           <div
             className={`${styles.dropzoneInner} ${isDragging ? styles.dragOver : ''}`}
@@ -109,15 +273,40 @@ function AppContent() {
             <p className={styles.dropzoneDescription}>
               Drag and drop your images or <strong>click to browse</strong>
               <br />
-              Compare side-by-side and cull with precision
+              {immichConfig
+                ? 'Or configure Immich in settings to browse your library'
+                : 'Compare side-by-side and cull with precision'}
             </p>
           </div>
         </div>
       ) : (
         <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/library" element={<LibraryPage images={currentGroupImages} />} />
+          <Route path="/" element={<HomePage immichConfigured={immichConfig !== null} />} />
+          <Route
+            path="/library"
+            element={
+              <LibraryPage
+                images={currentGroupImages}
+                hasMore={hasMore}
+                onLoadMore={handleLoadMore}
+                loadingMore={loadingMore}
+                onDelete={immichService ? handleDelete : undefined}
+                onDeleteComplete={immichService ? handleDeleteComplete : undefined}
+              />
+            }
+          />
           <Route path="/groups" element={<GroupsView groups={groups} />} />
+          {immichConfig && immichService && (
+            <Route
+              path="/albums"
+              element={
+                <AlbumsListView
+                  albums={albums}
+                  getThumbnailUrl={(id) => immichService.getAssetThumbnailUrl(id)}
+                />
+              }
+            />
+          )}
         </Routes>
       )}
 
@@ -129,6 +318,22 @@ function AppContent() {
         onChange={handleFileInput}
         style={{ display: 'none' }}
       />
+
+      {showSettings && (
+        <SettingsModal
+          onClose={() => setShowSettings(false)}
+          onSave={handleSettingsSave}
+          initialConfig={immichConfig || undefined}
+        />
+      )}
+
+      {notification && (
+        <Notification
+          message={notification.message}
+          type={notification.type}
+          onClose={() => setNotification(null)}
+        />
+      )}
     </div>
   );
 }
