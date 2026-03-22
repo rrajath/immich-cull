@@ -78,9 +78,21 @@ function AppContent() {
             Immich<span>Cull</span>
           </h1>
         </div>
-        <button className={styles.uploadButton} onClick={handleUploadClick}>
-          Load Images
-        </button>
+        <div className={styles.headerActions}>
+          {images.length > 0 && (
+            <>
+              <button className={styles.navButton} onClick={() => navigate('/library')}>
+                Library
+              </button>
+              <button className={styles.navButton} onClick={() => navigate('/groups')}>
+                Groups
+              </button>
+            </>
+          )}
+          <button className={styles.uploadButton} onClick={handleUploadClick}>
+            Load Images
+          </button>
+        </div>
       </header>
 
       {images.length === 0 ? (
@@ -102,13 +114,11 @@ function AppContent() {
           </div>
         </div>
       ) : (
-        <main className={styles.main}>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/library" element={<LibraryPage images={currentGroupImages} />} />
-            <Route path="/groups" element={<GroupsView groups={groups} />} />
-          </Routes>
-        </main>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/library" element={<LibraryPage images={currentGroupImages} />} />
+          <Route path="/groups" element={<GroupsView groups={groups} />} />
+        </Routes>
       )}
 
       <input

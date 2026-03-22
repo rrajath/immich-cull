@@ -63,6 +63,34 @@
   color: #fbbf24;
 }
 
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.navButton {
+  padding: 10px 20px;
+  background: transparent;
+  border: 1px solid rgba(156, 163, 175, 0.3);
+  border-radius: 4px;
+  color: #9ca3af;
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.navButton:hover {
+  background: rgba(156, 163, 175, 0.1);
+  border-color: rgba(156, 163, 175, 0.5);
+  color: #d1d5db;
+  transform: translateY(-1px);
+}
+
 .uploadButton {
   padding: 12px 24px;
   background: rgba(245, 158, 11, 0.15);
@@ -153,9 +181,4 @@
 .dropzoneDescription strong {
   color: #fbbf24;
   font-weight: 600;
-}
-
-.main {
-  flex: 1;
-  min-height: 0;
 }
