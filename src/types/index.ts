@@ -32,6 +32,20 @@ export type KeyboardAction =
   | 'CANCEL_DELETIONS'
   | 'RESET_ZOOM';
 
+// Image group for burst grouping (Phase 2)
+export interface ImageGroup {
+  id: string;
+  images: ImageItem[];
+  startTime: number; // Timestamp of first image in group
+  endTime: number;   // Timestamp of last image in group
+  date: string;      // Formatted date (mm/dd/yyyy)
+}
+
+// App settings
+export interface AppSettings {
+  burstGroupGapMinutes: number; // Time gap in minutes to separate groups (default: 30)
+}
+
 // Image source interface for abstraction (Phase 1: local, Phase 3: Immich API)
 export interface IImageSource {
   loadImages(files: File[]): Promise<ImageItem[]>;

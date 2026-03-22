@@ -1,13 +1,34 @@
-import { useState, useRef } from 'react';
-import { ImageComparer } from './components/ImageComparer';
+import { useState, useRef, useMemo } from 'react';
+import { BrowserRouter, Routes, Route, useNavigate, useSearchParams } from 'react-router-dom';
 import { imageSource } from './services/imageSource';
-import { ImageItem } from './types';
+import { groupImagesByTime } from './utils/burstGrouping';
+import { ImageItem, ImageGroup } from './types';
+import { HomePage } from './pages/HomePage';
+import { GroupsView } from './pages/GroupsView';
+import { LibraryPage } from './pages/LibraryPage';
 import styles from './App.module.css';
 
-function App() {
+function AppContent() {
   const [images, setImages] = useState<ImageItem[]>([]);
   const [isDragging, setIsDragging] = useState(false);
+  const [burstGapMinutes] = useState(30); // TODO: Add settings UI to configure this
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  // Group images by time
+  const groups: ImageGroup[] = useMemo(() => {
+    return groupImagesByTime(images, burstGapMinutes);
+  }, [images, burstGapMinutes]);
+
+  // Get images for current group if groupId is in URL
+  const currentGroupImages = useMemo(() => {
+    const groupId = searchParams.get('groupId');
+    if (!groupId) return images;
+
+    const group = groups.find((g) => g.id === groupId);
+    return group ? group.images : images;
+  }, [searchParams, groups, images]);
 
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -15,6 +36,9 @@ function App() {
     const fileArray = Array.from(files);
     const loadedImages = await imageSource.loadImages(fileArray);
     setImages(loadedImages);
+
+    // Navigate to library after loading images
+    navigate('/library');
   };
 
   const handleDrop = (e: React.DragEvent) => {
@@ -79,7 +103,11 @@ function App() {
         </div>
       ) : (
         <main className={styles.main}>
-          <ImageComparer images={images} />
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/library" element={<LibraryPage images={currentGroupImages} />} />
+            <Route path="/groups" element={<GroupsView groups={groups} />} />
+          </Routes>
         </main>
       )}
 
@@ -92,6 +120,14 @@ function App() {
         style={{ display: 'none' }}
       />
     </div>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
   );
 }
 

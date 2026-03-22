@@ -15,7 +15,7 @@ Immich-cull is a React + TypeScript web application for culling duplicate photos
 
 This project is being developed incrementally across 4 phases. **Always respect the current phase** - do not implement features from future phases without explicit approval.
 
-### Phase 1 (Current/Initial)
+### Phase 1 ✅ Complete
 - Side-by-side image comparison with local files only
 - Keyboard navigation (arrows for next/prev)
 - Synchronized zoom and pan
@@ -25,10 +25,15 @@ This project is being developed incrementally across 4 phases. **Always respect 
 - Visual indicators for marked images
 - **No Immich integration, no API keys, no backend**
 
-### Phase 2
-- Time-based burst grouping (cluster photos taken within minutes)
-- Enhanced review queue with keep/skip actions
-- Undo/redo mechanism for navigation history
+### Phase 2 (Current) ✅ Complete
+- **Time-based burst grouping** (photos grouped by 30-minute gap, configurable)
+- **Library/Groups navigation** (HomePage with two viewing modes)
+- **Groups view** with thumbnail stacks, photo counts, and dates
+- **Group-specific culling** (navigate from groups to compare photos within that group)
+- **Back to groups navigation** from Library view
+- **Most recent first sorting** for groups
+- Uses `file.lastModified` timestamps (Phase 3 will add EXIF timestamp extraction)
+- Future enhancements: Enhanced review queue with keep/skip actions, Undo/redo mechanism
 
 ### Phase 3
 - Immich API integration

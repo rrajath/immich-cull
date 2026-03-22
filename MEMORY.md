@@ -6,7 +6,7 @@ This file tracks progress and implementation details for future Claude Code sess
 
 **Immich Cull** - A photo culling web application for comparing and selecting the best shots from an Immich photo library. Built with React, TypeScript, and Bun.
 
-**Current Phase**: Phase 1 ✅ Complete
+**Current Phase**: Phase 2 ✅ Complete
 **Dev Server**: Running on http://localhost:5173/
 
 ## Phase Progress
@@ -110,17 +110,71 @@ immich-cull/
 └── MEMORY.md (this file)
 ```
 
-### Phase 2: Burst Grouping & Enhanced Review Queue (NOT STARTED)
+### Phase 2: Burst Grouping & Navigation ✅ COMPLETE
 
-**Requirements**:
-- Time-based burst grouping (cluster photos by timestamp)
+Successfully implemented time-based burst grouping with Library/Groups navigation:
+
+#### Features Implemented
+- ✅ **Time-based burst grouping** - Groups photos taken within 30-minute gap (configurable)
+- ✅ **HomePage navigation** - Library and Groups options
+- ✅ **Groups view** - Thumbnail stacks with photo counts and dates (mm/dd/yyyy)
+- ✅ **Group-specific culling** - Navigate from group to compare only those photos
+- ✅ **Back to groups** navigation button in Library view
+- ✅ **Most recent first** sorting for groups
+- ✅ **Responsive grid layout** for group thumbnails
+- ✅ **Visual stack effect** - CSS layering for stacked photo appearance
+
+#### Architecture Decisions
+
+1. **Burst Grouping Algorithm** (`src/utils/burstGrouping.ts`)
+   - `groupImagesByTime(images, gapMinutes)` - Main grouping function
+   - Uses `file.lastModified` timestamps (Phase 1 limitation)
+   - Configurable gap threshold (default 30 minutes)
+   - Sorts groups by most recent first (newest → oldest)
+   - Groups have: id, images[], startTime, endTime, date (mm/dd/yyyy)
+   - TODO Phase 3: Extract EXIF timestamps for accurate grouping
+
+2. **Routing Structure** (`src/App.tsx`)
+   - React Router with BrowserRouter
+   - Three routes: `/` (home), `/library` (comparison), `/groups` (group view)
+   - `currentGroupImages` computed from URL query param `?groupId=X`
+   - Auto-navigation to `/library` after file upload
+   - Memoized group computation for performance
+
+3. **New Components**
+   - `HomePage.tsx` - Landing page with Library/Groups buttons
+   - `GroupsView.tsx` - Grid of group thumbnails with stats
+   - `LibraryPage.tsx` - Wrapper for ImageComparer with back navigation
+   - All use CSS Modules matching "Dark Room" aesthetic
+
+4. **Type System Updates** (`src/types/index.ts`)
+   - Added `ImageGroup` interface (id, images, startTime, endTime, date)
+   - Added `AppSettings` interface (burstGroupGapMinutes)
+   - ImageItem already had `timestamp?` field (added in Phase 1 for future use)
+
+#### File Structure Updates
+
+```
+immich-cull/
+├── src/
+│   ├── components/ (unchanged)
+│   ├── hooks/ (unchanged)
+│   ├── pages/           ← NEW
+│   │   ├── HomePage.{tsx,module.css}
+│   │   ├── GroupsView.{tsx,module.css}
+│   │   └── LibraryPage.{tsx,module.css}
+│   ├── services/ (unchanged)
+│   ├── utils/           ← NEW
+│   │   └── burstGrouping.ts
+│   ├── types/
+│   │   └── index.ts (added ImageGroup, AppSettings)
+│   └── App.{tsx,module.css} (updated with routing)
+```
+
+#### Future Enhancements (deferred)
 - Enhanced review queue with keep/skip actions
 - Undo/redo mechanism for navigation history
-
-**Architecture Considerations**:
-- Burst grouping algorithm in `src/utils/burstGrouping.ts`
-- Enhanced queue with keep/skip state (deletion queue already implemented in Phase 1)
-- Undo/redo for navigation state
+- EXIF timestamp extraction (Phase 3)
 
 ### Phase 3: Immich API Integration (NOT STARTED)
 
