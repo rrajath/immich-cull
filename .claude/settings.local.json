@@ -10,7 +10,10 @@
       "Bash(~/.bun/bin/bun run build)",
       "Bash(~/.bun/bin/bun run dev)",
       "Bash(git init)",
-      "Bash(git add .)"
+      "Bash(git add .)",
+      "Bash(git commit -m \"$(cat <<''EOF''\nfeat: implement Phase 1 - local image comparison tool\n\nImplement core photo culling functionality with side-by-side comparison,\nkeyboard navigation, and synchronized zoom/pan. Uses local file uploads\nonly (no Immich integration yet).\n\nFeatures:\n- Side-by-side image comparison with drag-and-drop upload\n- Keyboard-driven navigation (arrows, P to pin, S to swap, ? for help)\n- Image pinning to lock one image while comparing others\n- Synchronized zoom (scroll wheel) and pan (click+drag)\n- Professional dark room aesthetic with amber accents\n- Technical typography using IBM Plex Mono\n- Responsive controls and keyboard shortcuts overlay\n\nArchitecture:\n- Image source abstraction layer for future Immich integration\n- Centralized state management via custom hooks\n- Modular component architecture with CSS modules\n- TypeScript for type safety\n\nTech stack: React 18, TypeScript, Vite, Bun runtime\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(git add -A)",
+      "Bash(git commit -m \"$(cat <<''EOF''\nfix: reduce zoom sensitivity for smoother control\n\nReduced zoom delta from 10% to 2% per scroll event (0.9/1.1 -> 0.98/1.02).\nThis provides much finer control when zooming into images for detail\ncomparison.\n\nLocation: src/components/ImagePane.tsx:25\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")"
     ],
     "deny": [],
     "ask": []

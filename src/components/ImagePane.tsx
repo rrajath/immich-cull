@@ -21,7 +21,8 @@ export function ImagePane({ image, isPinned, viewport, onViewportChange }: Image
     const handleWheel = (e: WheelEvent) => {
       e.preventDefault();
 
-      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      // Reduced sensitivity: 2% change per scroll instead of 10%
+      const delta = e.deltaY > 0 ? 0.98 : 1.02;
       const newScale = Math.max(0.1, Math.min(10, viewport.scale * delta));
 
       onViewportChange({ scale: newScale });
