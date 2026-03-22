@@ -31,24 +31,13 @@ export function SettingsModal({ onClose, onSave, initialConfig }: SettingsModalP
     setErrorMessage('');
 
     try {
-      // Test connection by calling the server info endpoint
-      // Try multiple endpoints to find one that works
-      let response = await fetch(`${url}/api/server-info/ping`, {
+      // Test connection by calling the server ping endpoint
+      const response = await fetch(`${url}/api/server/ping`, {
         headers: {
           'x-api-key': apiKey,
           'Accept': 'application/json',
         },
       });
-
-      // If ping endpoint doesn't exist, try the my-user endpoint which is guaranteed to exist
-      if (!response.ok) {
-        response = await fetch(`${url}/api/users/me`, {
-          headers: {
-            'x-api-key': apiKey,
-            'Accept': 'application/json',
-          },
-        });
-      }
 
       if (response.ok) {
         setTestResult('success');
