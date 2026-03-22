@@ -50,8 +50,8 @@ export class ImmichService {
   async getAlbums(): Promise<ImmichAlbum[]> {
     const response = await fetch(`${this.baseUrl}/api/albums`, {
       headers: {
-        'x-api-key': this.config.apiKey,
-        'Accept': 'application/json',
+        "x-api-key": this.config.apiKey,
+        "Accept": "application/json",
       },
     });
 
@@ -77,8 +77,8 @@ export class ImmichService {
       `${this.baseUrl}/api/albums/${albumId}`,
       {
         headers: {
-          'x-api-key': this.config.apiKey,
-          'Accept': 'application/json',
+          "x-api-key": this.config.apiKey,
+          "Accept": "application/json",
         },
       }
     );
@@ -91,7 +91,7 @@ export class ImmichService {
     const allAssets: ImmichAsset[] = album.assets || [];
 
     // Filter to only images
-    const imageAssets = allAssets.filter((asset: ImmichAsset) => asset.type === 'IMAGE');
+    const imageAssets = allAssets.filter((asset: ImmichAsset) => asset.type === "IMAGE");
 
     // Apply pagination
     const assets = imageAssets.slice(skip, skip + pageSize);
@@ -113,8 +113,8 @@ export class ImmichService {
       `${this.baseUrl}/api/assets?take=${pageSize}&skip=${skip}&isArchived=false`,
       {
         headers: {
-          'x-api-key': this.config.apiKey,
-          'Accept': 'application/json',
+          "x-api-key": this.config.apiKey,
+          "Accept": "application/json",
         },
       }
     );
@@ -126,7 +126,7 @@ export class ImmichService {
     const allAssets: ImmichAsset[] = await response.json();
 
     // Filter to only images
-    const imageAssets = allAssets.filter((asset: ImmichAsset) => asset.type === 'IMAGE');
+    const imageAssets = allAssets.filter((asset: ImmichAsset) => asset.type === "IMAGE");
 
     return {
       assets: imageAssets,
@@ -178,10 +178,10 @@ export class ImmichService {
    */
   async moveToTrash(assetIds: string[]): Promise<void> {
     const response = await fetch(`${this.baseUrl}/api/assets/trash/items`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'x-api-key': this.config.apiKey,
-        'Content-Type': 'application/json',
+        "x-api-key": this.config.apiKey,
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({ ids: assetIds }),
     });
