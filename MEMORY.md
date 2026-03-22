@@ -62,12 +62,15 @@ Successfully implemented all Phase 1 requirements:
    - Geometric corner marks on pinned images
    - Smooth animations and transitions
 
+#### Recent Fixes
+
+1. **Zoom Sensitivity** ✅ FIXED (commit `e890a12`)
+   - Reduced zoom delta from 10% to 2% per scroll event (0.98/1.02)
+   - Provides much smoother and finer control when zooming
+
 #### Known Issues & Improvements Needed
 
-1. **Zoom Sensitivity** ⚠️ IN PROGRESS
-   - Current zoom delta is too aggressive (0.9/1.1 per scroll)
-   - Needs to be reduced for finer control
-   - Fix location: `src/components/ImagePane.tsx` line ~38
+None at this time. Phase 1 is fully functional and ready for user testing.
 
 #### File Structure
 
@@ -161,7 +164,9 @@ bun run lint
 ## Git Repository
 
 - **Branch**: master
-- **Latest Commit**: d3cc274 "feat: implement Phase 1 - local image comparison tool"
+- **Latest Commit**: e890a12 "fix: reduce zoom sensitivity for smoother control"
+- **Previous Commits**:
+  - d3cc274 "feat: implement Phase 1 - local image comparison tool"
 - **Remote**: None configured yet
 
 ## Next Session Checklist
