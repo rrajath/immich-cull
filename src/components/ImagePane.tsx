@@ -100,7 +100,6 @@ export function ImagePane({ image, isPinned, isMarkedForDeletion, viewport, onVi
       <div className={styles.paneInner} style={{ transform }}>
         <img src={image.url} alt={image.name} className={styles.image} />
       </div>
-      <div className={styles.imageName}>{image.name}</div>
     </div>
   );
 }

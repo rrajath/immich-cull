@@ -9,6 +9,7 @@ interface LibraryPageProps {
   hasMore?: boolean;
   onLoadMore?: () => void;
   loadingMore?: boolean;
+  loading?: boolean;
   onDelete?: (imageIds: string[]) => Promise<void>;
   onDeleteComplete?: (count: number) => void;
 }
@@ -19,6 +20,7 @@ export function LibraryPage({
   hasMore = false,
   onLoadMore,
   loadingMore = false,
+  loading = false,
   onDelete,
   onDeleteComplete,
 }: LibraryPageProps) {
@@ -37,33 +39,46 @@ export function LibraryPage({
 
   return (
     <div className={styles.container}>
-      {activeGroupId && (
-        <div className={styles.groupNav}>
-          <button className={styles.backButton} onClick={handleBackToGroups}>
-            ← Back to Groups
-          </button>
-          <div className={styles.groupLabel}>Viewing Group</div>
+      {(activeGroupId || albumId) && (
+        <div className={styles.topNav}>
+          {activeGroupId && (
+            <>
+              <button className={styles.backButton} onClick={handleBackToGroups}>
+                ← Back to Groups
+              </button>
+              <div className={styles.label}>Viewing Group</div>
+            </>
+          )}
+          {albumId && (
+            <>
+              <button className={styles.backButton} onClick={handleBackToAlbums}>
+                ← Back to Albums
+              </button>
+              <div className={styles.label}>Viewing Album</div>
+            </>
+          )}
         </div>
       )}
-      {albumId && (
-        <div className={styles.groupNav}>
-          <button className={styles.backButton} onClick={handleBackToAlbums}>
-            ← Back to Albums
-          </button>
-          <div className={styles.groupLabel}>Viewing Album</div>
+      {loading ? (
+        <div className={styles.loadingContainer}>
+          <div className={styles.loadingSpinner}></div>
+          <div className={styles.loadingText}>Loading assets...</div>
         </div>
-      )}
-      <ImageComparer images={images} onDelete={onDelete} onDeleteComplete={onDeleteComplete} />
-      {hasMore && onLoadMore && (
-        <div className={styles.loadMoreContainer}>
-          <button
-            className={styles.loadMoreButton}
-            onClick={onLoadMore}
-            disabled={loadingMore}
-          >
-            {loadingMore ? 'Loading...' : 'Load More Photos'}
-          </button>
-        </div>
+      ) : (
+        <>
+          <ImageComparer images={images} onDelete={onDelete} onDeleteComplete={onDeleteComplete} />
+          {hasMore && onLoadMore && (
+            <div className={styles.loadMoreContainer}>
+              <button
+                className={styles.loadMoreButton}
+                onClick={onLoadMore}
+                disabled={loadingMore}
+              >
+                {loadingMore ? 'Loading...' : 'Load More Photos'}
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

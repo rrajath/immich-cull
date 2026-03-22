@@ -28,6 +28,7 @@ function AppContent() {
   const [albums, setAlbums] = useState<ImmichAlbum[]>([]);
   const [notification, setNotification] = useState<NotificationState | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -62,9 +63,10 @@ function AppContent() {
   useEffect(() => {
     const albumId = searchParams.get('albumId');
     if (immichService && albumId) {
-      // Clear images and load the album's assets
+      // Clear images immediately to prevent showing old album images
       setImages([]);
       setCurrentPage(1);
+      setHasMore(false);
       loadImmichAssets(1);
     }
   }, [searchParams.get('albumId'), immichService]);
@@ -89,7 +91,12 @@ function AppContent() {
     const albumId = searchParams.get('albumId');
 
     try {
-      setLoadingMore(page > 1);
+      // Set loading state based on whether it's initial load or loading more
+      if (page === 1) {
+        setLoading(true);
+      } else {
+        setLoadingMore(true);
+      }
 
       let result;
       if (albumId) {
@@ -114,6 +121,7 @@ function AppContent() {
         'error'
       );
     } finally {
+      setLoading(false);
       setLoadingMore(false);
     }
   };
@@ -301,6 +309,7 @@ function AppContent() {
                 hasMore={hasMore}
                 onLoadMore={handleLoadMore}
                 loadingMore={loadingMore}
+                loading={loading}
                 onDelete={immichService ? handleDelete : undefined}
                 onDeleteComplete={immichService ? handleDeleteComplete : undefined}
               />

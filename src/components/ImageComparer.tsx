@@ -16,8 +16,8 @@ export function ImageComparer({ images, onDelete, onDeleteComplete }: ImageCompa
   const [showHelp, setShowHelp] = useState(false);
   const comparer = useImageComparer(onDelete, onDeleteComplete);
 
-  // Set images when they change
-  if (images.length > 0 && comparer.images.length === 0) {
+  // Set images when they change (including when more images are loaded)
+  if (images.length > 0 && images.length !== comparer.images.length) {
     comparer.setImages(images);
   }
 
@@ -44,21 +44,27 @@ export function ImageComparer({ images, onDelete, onDeleteComplete }: ImageCompa
   return (
     <div className={styles.container}>
       <div className={styles.panes}>
-        <ImagePane
-          image={leftImage}
-          isPinned={isLeftPinned}
-          isMarkedForDeletion={isLeftMarked}
-          viewport={comparer.viewport}
-          onViewportChange={comparer.updateViewport}
-        />
+        <div className={styles.paneWrapper}>
+          <ImagePane
+            image={leftImage}
+            isPinned={isLeftPinned}
+            isMarkedForDeletion={isLeftMarked}
+            viewport={comparer.viewport}
+            onViewportChange={comparer.updateViewport}
+          />
+          {leftImage && <div className={styles.filename}>{leftImage.name}</div>}
+        </div>
         <div className={styles.divider} />
-        <ImagePane
-          image={rightImage}
-          isPinned={isRightPinned}
-          isMarkedForDeletion={isRightMarked}
-          viewport={comparer.viewport}
-          onViewportChange={comparer.updateViewport}
-        />
+        <div className={styles.paneWrapper}>
+          <ImagePane
+            image={rightImage}
+            isPinned={isRightPinned}
+            isMarkedForDeletion={isRightMarked}
+            viewport={comparer.viewport}
+            onViewportChange={comparer.updateViewport}
+          />
+          {rightImage && <div className={styles.filename}>{rightImage.name}</div>}
+        </div>
       </div>
 
       <div className={styles.controls}>
