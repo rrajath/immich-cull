@@ -32,7 +32,9 @@ export function SettingsModal({ onClose, onSave, initialConfig }: SettingsModalP
 
     try {
       // Test connection by calling the server ping endpoint
-      const response = await fetch(`${url}/api/server/ping`, {
+      // In development, use relative URL to leverage Vite proxy (avoids CORS)
+      const testUrl = import.meta.env.DEV ? '/api/server/ping' : `${url}/api/server/ping`;
+      const response = await fetch(testUrl, {
         headers: {
           "x-api-key": apiKey,
           "Accept": "application/json",

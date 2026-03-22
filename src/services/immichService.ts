@@ -41,7 +41,13 @@ export class ImmichService {
 
   constructor(config: ImmichConfig) {
     this.config = config;
-    this.baseUrl = config.url.replace(/\/$/, ''); // Remove trailing slash
+    // In development, use relative URLs to leverage Vite proxy (avoids CORS)
+    // In production, use the full server URL
+    if (import.meta.env.DEV) {
+      this.baseUrl = '';
+    } else {
+      this.baseUrl = config.url.replace(/\/$/, ''); // Remove trailing slash
+    }
   }
 
   /**
