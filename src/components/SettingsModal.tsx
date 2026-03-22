@@ -13,52 +13,52 @@ export interface ImmichConfig {
 }
 
 export function SettingsModal({ onClose, onSave, initialConfig }: SettingsModalProps) {
-  const [url, setUrl] = useState(initialConfig?.url || '');
-  const [apiKey, setApiKey] = useState(initialConfig?.apiKey || '');
+  const [url, setUrl] = useState(initialConfig?.url || "");
+  const [apiKey, setApiKey] = useState(initialConfig?.apiKey || "");
   const [testing, setTesting] = useState(false);
-  const [testResult, setTestResult] = useState<'success' | 'error' | null>(null);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [testResult, setTestResult] = useState<"success" | "error" | null>(null);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const handleTest = async () => {
     if (!url || !apiKey) {
-      setTestResult('error');
-      setErrorMessage('Please enter both URL and API key');
+      setTestResult("error");
+      setErrorMessage("Please enter both URL and API key");
       return;
     }
 
     setTesting(true);
     setTestResult(null);
-    setErrorMessage('');
+    setErrorMessage("");
 
     try {
       // Test connection by calling the server ping endpoint
       const response = await fetch(`${url}/api/server/ping`, {
         headers: {
-          'x-api-key': apiKey,
-          'Accept': 'application/json',
+          "x-api-key": apiKey,
+          "Accept": "application/json",
         },
       });
 
       if (response.ok) {
-        setTestResult('success');
+        setTestResult("success");
       } else {
-        setTestResult('error');
+        setTestResult("error");
         if (response.status === 401) {
-          setErrorMessage('Invalid API key');
+          setErrorMessage("Invalid API key");
         } else {
           setErrorMessage(`Connection failed: ${response.status} ${response.statusText}`);
         }
       }
     } catch (error) {
-      setTestResult('error');
+      setTestResult("error");
       if (error instanceof Error) {
-        if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
-          setErrorMessage('Cannot connect to server. Check URL and CORS settings.');
+        if (error.message.includes("Failed to fetch") || error.message.includes("NetworkError")) {
+          setErrorMessage("Cannot connect to server. Check URL and CORS settings.");
         } else {
           setErrorMessage(error.message);
         }
       } else {
-        setErrorMessage('Connection failed');
+        setErrorMessage("Connection failed");
       }
     } finally {
       setTesting(false);
@@ -67,8 +67,8 @@ export function SettingsModal({ onClose, onSave, initialConfig }: SettingsModalP
 
   const handleSave = () => {
     if (!url || !apiKey) {
-      setTestResult('error');
-      setErrorMessage('Please enter both URL and API key');
+      setTestResult("error");
+      setErrorMessage("Please enter both URL and API key");
       return;
     }
 
