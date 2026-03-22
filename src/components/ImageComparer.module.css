@@ -94,6 +94,17 @@
   box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
 }
 
+.button.danger {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #ef4444;
+}
+
+.button.danger:hover {
+  background: rgba(239, 68, 68, 0.25);
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+}
+
 .kbd {
   display: inline-block;
   padding: 2px 6px;
@@ -116,6 +127,10 @@
 .stats span {
   color: #fbbf24;
   font-weight: 600;
+}
+
+.deleteCount {
+  color: #ef4444 !important;
 }
 
 .helpButton {

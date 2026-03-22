@@ -25,6 +25,10 @@ export function ImageComparer({ images }: ImageComparerProps) {
     onPin: comparer.togglePin,
     onSwap: comparer.swapPanes,
     onToggleHelp: () => setShowHelp((prev) => !prev),
+    onMarkDelete: comparer.toggleMarkForDeletion,
+    onCommitDeletions: comparer.commitDeletions,
+    onCancelDeletions: comparer.cancelDeletions,
+    onResetZoom: comparer.resetViewport,
     enabled: !showHelp,
   });
 
@@ -32,6 +36,8 @@ export function ImageComparer({ images }: ImageComparerProps) {
   const rightImage = comparer.images[comparer.rightIndex] || null;
   const isLeftPinned = comparer.pinnedState.pane === 'left';
   const isRightPinned = comparer.pinnedState.pane === 'right';
+  const isLeftMarked = leftImage ? comparer.markedForDeletion.has(leftImage.id) : false;
+  const isRightMarked = rightImage ? comparer.markedForDeletion.has(rightImage.id) : false;
 
   return (
     <div className={styles.container}>
@@ -39,6 +45,7 @@ export function ImageComparer({ images }: ImageComparerProps) {
         <ImagePane
           image={leftImage}
           isPinned={isLeftPinned}
+          isMarkedForDeletion={isLeftMarked}
           viewport={comparer.viewport}
           onViewportChange={comparer.updateViewport}
         />
@@ -46,6 +53,7 @@ export function ImageComparer({ images }: ImageComparerProps) {
         <ImagePane
           image={rightImage}
           isPinned={isRightPinned}
+          isMarkedForDeletion={isRightMarked}
           viewport={comparer.viewport}
           onViewportChange={comparer.updateViewport}
         />
@@ -77,6 +85,12 @@ export function ImageComparer({ images }: ImageComparerProps) {
             {leftImage ? comparer.leftIndex + 1 : 0} / {rightImage ? comparer.rightIndex + 1 : 0}
           </span>{' '}
           of <span>{comparer.images.length}</span>
+          {comparer.markedForDeletion.size > 0 && (
+            <>
+              {' • '}
+              <span className={styles.deleteCount}>{comparer.markedForDeletion.size} marked</span>
+            </>
+          )}
         </div>
 
         <div className={styles.controlGroup}>
@@ -98,11 +112,38 @@ export function ImageComparer({ images }: ImageComparerProps) {
           </button>
           <button
             className={styles.button}
+            onClick={comparer.toggleMarkForDeletion}
+            disabled={comparer.images.length === 0}
+          >
+            Mark
+            <span className={styles.kbd}>D</span>
+          </button>
+          <button
+            className={styles.button}
             onClick={comparer.resetViewport}
             disabled={comparer.images.length === 0}
           >
             Reset Zoom
+            <span className={styles.kbd}>R</span>
           </button>
+          {comparer.markedForDeletion.size > 0 && (
+            <>
+              <button
+                className={`${styles.button} ${styles.danger}`}
+                onClick={comparer.commitDeletions}
+              >
+                Commit
+                <span className={styles.kbd}>↵</span>
+              </button>
+              <button
+                className={styles.button}
+                onClick={comparer.cancelDeletions}
+              >
+                Cancel
+                <span className={styles.kbd}>ESC</span>
+              </button>
+            </>
+          )}
           <button className={styles.helpButton} onClick={() => setShowHelp((prev) => !prev)}>
             ?
           </button>

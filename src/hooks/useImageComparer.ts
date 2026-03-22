@@ -7,6 +7,7 @@ export interface UseImageComparerReturn {
   rightIndex: number;
   pinnedState: PinnedState;
   viewport: ViewportState;
+  markedForDeletion: Set<string>;
   setImages: (images: ImageItem[]) => void;
   navigateNext: () => void;
   navigatePrevious: () => void;
@@ -14,6 +15,9 @@ export interface UseImageComparerReturn {
   swapPanes: () => void;
   updateViewport: (viewport: Partial<ViewportState>) => void;
   resetViewport: () => void;
+  toggleMarkForDeletion: () => void;
+  commitDeletions: () => void;
+  cancelDeletions: () => void;
 }
 
 const initialViewport: ViewportState = {
@@ -31,6 +35,7 @@ export function useImageComparer(): UseImageComparerReturn {
     pane: null,
   });
   const [viewport, setViewport] = useState<ViewportState>(initialViewport);
+  const [markedForDeletion, setMarkedForDeletion] = useState<Set<string>>(new Set());
 
   const navigateNext = useCallback(() => {
     if (images.length === 0) return;
@@ -112,12 +117,67 @@ export function useImageComparer(): UseImageComparerReturn {
     setViewport(initialViewport);
   }, []);
 
+  const toggleMarkForDeletion = useCallback(() => {
+    if (images.length === 0) return;
+
+    // Determine which image is currently active (non-pinned)
+    let currentImageId: string | null = null;
+
+    if (pinnedState.pane === 'left') {
+      // Left is pinned, mark right image
+      currentImageId = images[rightIndex]?.id || null;
+    } else if (pinnedState.pane === 'right') {
+      // Right is pinned, mark left image
+      currentImageId = images[leftIndex]?.id || null;
+    } else {
+      // Neither is pinned, mark the right image by default
+      currentImageId = images[rightIndex]?.id || null;
+    }
+
+    if (!currentImageId) return;
+
+    // Don't allow marking pinned images
+    if (currentImageId === pinnedState.imageId) {
+      return;
+    }
+
+    setMarkedForDeletion((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(currentImageId!)) {
+        newSet.delete(currentImageId!);
+      } else {
+        newSet.add(currentImageId!);
+      }
+      return newSet;
+    });
+  }, [images, leftIndex, rightIndex, pinnedState]);
+
+  const commitDeletions = useCallback(() => {
+    if (markedForDeletion.size === 0) return;
+
+    // Filter out marked images
+    const newImages = images.filter((img) => !markedForDeletion.has(img.id));
+
+    // Reset state
+    setImages(newImages);
+    setLeftIndex(0);
+    setRightIndex(Math.min(1, newImages.length - 1));
+    setPinnedState({ imageId: null, pane: null });
+    setMarkedForDeletion(new Set());
+    setViewport(initialViewport);
+  }, [images, markedForDeletion]);
+
+  const cancelDeletions = useCallback(() => {
+    setMarkedForDeletion(new Set());
+  }, []);
+
   const handleSetImages = useCallback((newImages: ImageItem[]) => {
     setImages(newImages);
     setLeftIndex(0);
     setRightIndex(Math.min(1, newImages.length - 1));
     setPinnedState({ imageId: null, pane: null });
     setViewport(initialViewport);
+    setMarkedForDeletion(new Set());
   }, []);
 
   return {
@@ -126,6 +186,7 @@ export function useImageComparer(): UseImageComparerReturn {
     rightIndex,
     pinnedState,
     viewport,
+    markedForDeletion,
     setImages: handleSetImages,
     navigateNext,
     navigatePrevious,
@@ -133,5 +194,8 @@ export function useImageComparer(): UseImageComparerReturn {
     swapPanes,
     updateViewport,
     resetViewport,
+    toggleMarkForDeletion,
+    commitDeletions,
+    cancelDeletions,
   };
 }

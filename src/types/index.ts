@@ -28,7 +28,9 @@ export type KeyboardAction =
   | 'SWAP'
   | 'TOGGLE_HELP'
   | 'MARK_DELETE'
-  | 'SKIP';
+  | 'COMMIT_DELETIONS'
+  | 'CANCEL_DELETIONS'
+  | 'RESET_ZOOM';
 
 // Image source interface for abstraction (Phase 1: local, Phase 3: Immich API)
 export interface IImageSource {

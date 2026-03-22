@@ -5,11 +5,12 @@ import styles from './ImagePane.module.css';
 interface ImagePaneProps {
   image: ImageItem | null;
   isPinned: boolean;
+  isMarkedForDeletion: boolean;
   viewport: ViewportState;
   onViewportChange: (viewport: Partial<ViewportState>) => void;
 }
 
-export function ImagePane({ image, isPinned, viewport, onViewportChange }: ImagePaneProps) {
+export function ImagePane({ image, isPinned, isMarkedForDeletion, viewport, onViewportChange }: ImagePaneProps) {
   const paneRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef({ x: 0, y: 0, offsetX: 0, offsetY: 0 });
@@ -68,10 +69,12 @@ export function ImagePane({ image, isPinned, viewport, onViewportChange }: Image
 
   const transform = `translate(${viewport.offsetX}px, ${viewport.offsetY}px) scale(${viewport.scale})`;
 
+  const paneClassName = `${styles.pane} ${isMarkedForDeletion ? styles.marked : ''}`;
+
   return (
     <div
       ref={paneRef}
-      className={styles.pane}
+      className={paneClassName}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
@@ -87,6 +90,12 @@ export function ImagePane({ image, isPinned, viewport, onViewportChange }: Image
             <div className={`${styles.cornerMark} ${styles.bottomRight}`} />
           </div>
         </>
+      )}
+      {isMarkedForDeletion && (
+        <div className={styles.deleteIndicator}>
+          <span className={styles.deleteIcon}>🗑️</span>
+          <span>Marked for Deletion</span>
+        </div>
       )}
       <div className={styles.paneInner} style={{ transform }}>
         <img src={image.url} alt={image.name} className={styles.image} />

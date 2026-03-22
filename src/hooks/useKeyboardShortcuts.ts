@@ -12,10 +12,11 @@ export const defaultShortcuts: KeyboardShortcutConfig[] = [
   { key: 'ArrowLeft', action: 'PREVIOUS', description: 'Previous image' },
   { key: 'p', action: 'PIN', description: 'Pin/unpin image' },
   { key: 's', action: 'SWAP', description: 'Swap left/right panes' },
+  { key: 'd', action: 'MARK_DELETE', description: 'Mark/unmark for deletion' },
+  { key: 'r', action: 'RESET_ZOOM', description: 'Reset zoom' },
+  { key: 'Enter', action: 'COMMIT_DELETIONS', description: 'Commit deletions' },
+  { key: 'Escape', action: 'CANCEL_DELETIONS', description: 'Cancel deletions' },
   { key: '?', action: 'TOGGLE_HELP', description: 'Toggle keyboard shortcuts help' },
-  // Reserved for Phase 2:
-  // { key: 'd', action: 'MARK_DELETE', description: 'Mark for deletion' },
-  // { key: 'k', action: 'SKIP', description: 'Skip image' },
 ];
 
 interface UseKeyboardShortcutsParams {
@@ -24,6 +25,10 @@ interface UseKeyboardShortcutsParams {
   onPin: () => void;
   onSwap: () => void;
   onToggleHelp: () => void;
+  onMarkDelete: () => void;
+  onCommitDeletions: () => void;
+  onCancelDeletions: () => void;
+  onResetZoom: () => void;
   enabled?: boolean;
 }
 
@@ -33,6 +38,10 @@ export function useKeyboardShortcuts({
   onPin,
   onSwap,
   onToggleHelp,
+  onMarkDelete,
+  onCommitDeletions,
+  onCancelDeletions,
+  onResetZoom,
   enabled = true,
 }: UseKeyboardShortcutsParams) {
   const handleKeyDown = useCallback(
@@ -52,6 +61,10 @@ export function useKeyboardShortcuts({
         'ArrowLeft': onPrevious,
         'p': onPin,
         's': onSwap,
+        'd': onMarkDelete,
+        'r': onResetZoom,
+        'Enter': onCommitDeletions,
+        'Escape': onCancelDeletions,
         '?': onToggleHelp,
       };
 
@@ -61,7 +74,7 @@ export function useKeyboardShortcuts({
         handler();
       }
     },
-    [enabled, onNext, onPrevious, onPin, onSwap, onToggleHelp]
+    [enabled, onNext, onPrevious, onPin, onSwap, onToggleHelp, onMarkDelete, onCommitDeletions, onCancelDeletions, onResetZoom]
   );
 
   useEffect(() => {

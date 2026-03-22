@@ -17,15 +17,18 @@ This project is being developed incrementally across 4 phases. **Always respect 
 
 ### Phase 1 (Current/Initial)
 - Side-by-side image comparison with local files only
-- Keyboard navigation
+- Keyboard navigation (arrows for next/prev)
 - Synchronized zoom and pan
-- Image pinning for comparison
+- Image pinning for comparison (prevents deletion of pinned images)
+- Non-destructive deletion queue with mark/commit/cancel workflow
+- Keyboard shortcuts for all actions (mark, commit, cancel, reset zoom)
+- Visual indicators for marked images
 - **No Immich integration, no API keys, no backend**
 
 ### Phase 2
 - Time-based burst grouping (cluster photos taken within minutes)
-- Non-destructive review queue (local state for delete/keep decisions)
-- Undo mechanism before committing changes
+- Enhanced review queue with keep/skip actions
+- Undo/redo mechanism for navigation history
 
 ### Phase 3
 - Immich API integration
