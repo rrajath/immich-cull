@@ -58,6 +58,17 @@ function AppContent() {
     }
   }, [immichService]);
 
+  // Load album assets when albumId changes
+  useEffect(() => {
+    const albumId = searchParams.get('albumId');
+    if (immichService && albumId) {
+      // Clear images and load the album's assets
+      setImages([]);
+      setCurrentPage(1);
+      loadImmichAssets(1);
+    }
+  }, [searchParams.get('albumId'), immichService]);
+
   const loadAlbums = async () => {
     if (!immichService) return;
 
