@@ -32,22 +32,45 @@ export function SettingsModal({ onClose, onSave, initialConfig }: SettingsModalP
 
     try {
       // Test connection by calling the server info endpoint
-      const response = await fetch(`${url}/api/server/version`, {
+      // Try multiple endpoints to find one that works
+      let response = await fetch(`${url}/api/server-info/ping`, {
         headers: {
           'x-api-key': apiKey,
           'Accept': 'application/json',
         },
       });
 
+      // If ping endpoint doesn't exist, try the my-user endpoint which is guaranteed to exist
+      if (!response.ok) {
+        response = await fetch(`${url}/api/users/me`, {
+          headers: {
+            'x-api-key': apiKey,
+            'Accept': 'application/json',
+          },
+        });
+      }
+
       if (response.ok) {
         setTestResult('success');
       } else {
         setTestResult('error');
-        setErrorMessage(`Connection failed: ${response.status} ${response.statusText}`);
+        if (response.status === 401) {
+          setErrorMessage('Invalid API key');
+        } else {
+          setErrorMessage(`Connection failed: ${response.status} ${response.statusText}`);
+        }
       }
     } catch (error) {
       setTestResult('error');
-      setErrorMessage(error instanceof Error ? error.message : 'Connection failed');
+      if (error instanceof Error) {
+        if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+          setErrorMessage('Cannot connect to server. Check URL and CORS settings.');
+        } else {
+          setErrorMessage(error.message);
+        }
+      } else {
+        setErrorMessage('Connection failed');
+      }
     } finally {
       setTesting(false);
     }
@@ -129,6 +152,9 @@ export function SettingsModal({ onClose, onSave, initialConfig }: SettingsModalP
           >
             {testing ? 'Testing...' : 'Test Connection'}
           </button>
+          <p className={styles.corsHint}>
+            Note: Connection test may fail due to CORS. You can skip the test and save anyway.
+          </p>
           <div className={styles.actions}>
             <button className={styles.cancelButton} onClick={onClose}>
               Cancel
@@ -138,7 +164,7 @@ export function SettingsModal({ onClose, onSave, initialConfig }: SettingsModalP
               onClick={handleSave}
               disabled={!url || !apiKey}
             >
-              Save
+              Save Without Testing
             </button>
           </div>
         </div>
