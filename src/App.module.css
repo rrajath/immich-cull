@@ -1,0 +1,161 @@
+.app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #0a0a0a;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Film grain texture overlay */
+.app::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: overlay;
+}
+
+.header {
+  padding: 24px 32px;
+  background: rgba(18, 18, 18, 0.8);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logoIcon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  border-radius: 6px;
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0a0a0a;
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+}
+
+.logoText {
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-size: 20px;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: -0.5px;
+}
+
+.logoText span {
+  color: #fbbf24;
+}
+
+.uploadButton {
+  padding: 12px 24px;
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  border-radius: 4px;
+  color: #fbbf24;
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.uploadButton:hover {
+  background: rgba(245, 158, 11, 0.25);
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+  transform: translateY(-1px);
+}
+
+.dropzone {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.dropzoneInner {
+  max-width: 600px;
+  width: 100%;
+  padding: 80px 60px;
+  border: 2px dashed rgba(245, 158, 11, 0.3);
+  border-radius: 8px;
+  background: rgba(18, 18, 18, 0.4);
+  text-align: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.dropzoneInner:hover,
+.dropzoneInner.dragOver {
+  border-color: rgba(245, 158, 11, 0.6);
+  background: rgba(18, 18, 18, 0.6);
+  box-shadow: 0 0 40px rgba(245, 158, 11, 0.1);
+  transform: scale(1.02);
+}
+
+.dropzoneIcon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(245, 158, 11, 0.1);
+  border-radius: 50%;
+  font-size: 40px;
+  color: #fbbf24;
+  transition: all 0.3s ease;
+}
+
+.dropzoneInner:hover .dropzoneIcon,
+.dropzoneInner.dragOver .dropzoneIcon {
+  transform: scale(1.1);
+  background: rgba(245, 158, 11, 0.2);
+  box-shadow: 0 0 30px rgba(245, 158, 11, 0.3);
+}
+
+.dropzoneTitle {
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-size: 20px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 12px;
+  letter-spacing: -0.3px;
+}
+
+.dropzoneDescription {
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.5);
+  line-height: 1.6;
+  letter-spacing: 0.2px;
+}
+
+.dropzoneDescription strong {
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+.main {
+  flex: 1;
+  min-height: 0;
+}
