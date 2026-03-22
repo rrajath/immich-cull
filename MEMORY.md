@@ -13,9 +13,10 @@ This file tracks progress and implementation details for future Claude Code sess
 
 ### Phase 1: Local Image Comparison ✅ COMPLETE
 
-**Commit**: `d3cc274` - "feat: implement Phase 1 - local image comparison tool"
+**Initial Commit**: `d3cc274` - "feat: implement Phase 1 - local image comparison tool"
+**Enhancement Commit**: `e03ecd9` - "feat: add non-destructive deletion queue"
 
-Successfully implemented all Phase 1 requirements:
+Successfully implemented all Phase 1 requirements including enhancements:
 
 #### Features Implemented
 - ✅ Side-by-side image comparison
@@ -23,8 +24,13 @@ Successfully implemented all Phase 1 requirements:
 - ✅ Keyboard navigation (←/→ for next/prev)
 - ✅ Image pinning (P key) - lock one image while comparing others
 - ✅ Pane swapping (S key)
-- ✅ Synchronized zoom (mouse wheel)
+- ✅ Synchronized zoom (mouse wheel, 2% per scroll)
 - ✅ Synchronized pan (click+drag)
+- ✅ **Non-destructive deletion queue** (D to mark, Enter to commit, Esc to cancel)
+- ✅ **Mark images for deletion** with visual indicators (red border, grayscale, trash icon)
+- ✅ **Commit/Cancel workflow** - changes held in memory until committed
+- ✅ **Prevent deletion of pinned images**
+- ✅ **Reset zoom** button and keyboard shortcut (R key)
 - ✅ Keyboard shortcuts help overlay (? key)
 - ✅ Professional "Dark Room" UI aesthetic
 
@@ -38,13 +44,15 @@ Successfully implemented all Phase 1 requirements:
 
 2. **State Management** (`src/hooks/useImageComparer.ts`)
    - Custom hook managing: images array, left/right indices, pinned state, viewport (zoom/pan)
+   - **Deletion queue**: `markedForDeletion` Set to track images marked for deletion
    - Navigation logic handles pinned vs unpinned states correctly
    - Viewport state synchronized across both panes
+   - Methods: toggleMarkForDeletion, commitDeletions, cancelDeletions
 
 3. **Keyboard System** (`src/hooks/useKeyboardShortcuts.ts`)
    - Centralized keyboard event handling
    - Configurable shortcut mappings in `defaultShortcuts` array
-   - Reserved shortcuts for Phase 2 (delete, skip) commented out
+   - Full shortcuts: ←/→ (nav), P (pin), S (swap), D (mark), R (reset zoom), Enter (commit), Esc (cancel), ? (help)
 
 4. **Component Architecture**
    - `App.tsx`: File upload shell and main container
@@ -56,21 +64,24 @@ Successfully implemented all Phase 1 requirements:
 5. **UI/UX Design**
    - Professional "Dark Room" aesthetic
    - Deep black backgrounds (#0a0a0a)
-   - Warm amber accents (#f59e0b) - inspired by darkroom safelights
+   - Warm amber accents (#f59e0b) for pinned state
+   - Red danger color (#ef4444) for deletion state
    - IBM Plex Mono typography for technical feel
    - Subtle film grain texture overlay
    - Geometric corner marks on pinned images
-   - Smooth animations and transitions
+   - Smooth animations and pulsing glow effects
+   - Visual feedback: red border + grayscale for marked images
 
-#### Recent Fixes
+#### Commit History
 
-1. **Zoom Sensitivity** ✅ FIXED (commit `e890a12`)
-   - Reduced zoom delta from 10% to 2% per scroll event (0.98/1.02)
-   - Provides much smoother and finer control when zooming
+1. **d3cc274** - Initial Phase 1 implementation (comparison, navigation, zoom/pan, pinning)
+2. **e890a12** - Fixed zoom sensitivity (10% → 2% per scroll)
+3. **1cfb391** - Updated MEMORY.md
+4. **e03ecd9** - Added deletion queue with mark/commit/cancel workflow
 
 #### Known Issues & Improvements Needed
 
-None at this time. Phase 1 is fully functional and ready for user testing.
+None at this time. Phase 1 is fully functional with all requested enhancements.
 
 #### File Structure
 
@@ -99,18 +110,17 @@ immich-cull/
 └── MEMORY.md (this file)
 ```
 
-### Phase 2: Burst Grouping & Review Queue (NOT STARTED)
+### Phase 2: Burst Grouping & Enhanced Review Queue (NOT STARTED)
 
 **Requirements**:
 - Time-based burst grouping (cluster photos by timestamp)
-- Non-destructive review queue (local state for delete/keep decisions)
-- Undo mechanism before committing changes
+- Enhanced review queue with keep/skip actions
+- Undo/redo mechanism for navigation history
 
 **Architecture Considerations**:
-- Review queue should be a standalone module in `src/services/reviewQueue.ts`
-- Queue state should be serializable for undo/redo
 - Burst grouping algorithm in `src/utils/burstGrouping.ts`
-- UI additions needed: delete/keep buttons, commit button, undo button
+- Enhanced queue with keep/skip state (deletion queue already implemented in Phase 1)
+- Undo/redo for navigation state
 
 ### Phase 3: Immich API Integration (NOT STARTED)
 
@@ -164,9 +174,12 @@ bun run lint
 ## Git Repository
 
 - **Branch**: master
-- **Latest Commit**: e890a12 "fix: reduce zoom sensitivity for smoother control"
-- **Previous Commits**:
+- **Latest Commit**: e03ecd9 "feat: add non-destructive deletion queue with mark/commit/cancel workflow"
+- **Commit History**:
   - d3cc274 "feat: implement Phase 1 - local image comparison tool"
+  - e890a12 "fix: reduce zoom sensitivity for smoother control"
+  - 1cfb391 "docs: update MEMORY.md with zoom sensitivity fix"
+  - e03ecd9 "feat: add non-destructive deletion queue"
 - **Remote**: None configured yet
 
 ## Next Session Checklist
