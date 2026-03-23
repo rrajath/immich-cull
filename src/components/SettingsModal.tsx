@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './SettingsModal.module.css';
 
 interface SettingsModalProps {
@@ -12,12 +12,78 @@ export interface ImmichConfig {
   apiKey: string;
 }
 
+function formatBytes(bytes: number): string {
+  if (bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+}
+
 export function SettingsModal({ onClose, onSave, initialConfig }: SettingsModalProps) {
   const [url, setUrl] = useState(initialConfig?.url || "");
   const [apiKey, setApiKey] = useState(initialConfig?.apiKey || "");
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<"success" | "error" | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [storageUsage, setStorageUsage] = useState<{ usage: number; quota: number } | null>(null);
+  const [clearing, setClearing] = useState(false);
+
+  // Estimate storage usage on mount
+  useEffect(() => {
+    const estimateStorage = async () => {
+      if ('storage' in navigator && 'estimate' in navigator.storage) {
+        const estimate = await navigator.storage.estimate();
+        setStorageUsage({
+          usage: estimate.usage || 0,
+          quota: estimate.quota || 0,
+        });
+      }
+    };
+    estimateStorage();
+  }, []);
+
+  const handleClearCache = async () => {
+    setClearing(true);
+    try {
+      // Clear Cache API storage
+      if ('caches' in window) {
+        const cacheNames = await caches.keys();
+        await Promise.all(cacheNames.map(name => caches.delete(name)));
+      }
+
+      // Clear localStorage
+      localStorage.clear();
+
+      // Re-estimate storage
+      if ('storage' in navigator && 'estimate' in navigator.storage) {
+        const estimate = await navigator.storage.estimate();
+        setStorageUsage({
+          usage: estimate.usage || 0,
+          quota: estimate.quota || 0,
+        });
+      }
+
+      // Show instructions for clearing HTTP cache
+      alert(
+        'Cache cleared!\n\n' +
+        'To fully clear the browser HTTP cache:\n\n' +
+        'Chrome/Edge: Press Cmd+Shift+Delete (Mac) or Ctrl+Shift+Delete (Windows)\n' +
+        'Select "Cached images and files" and click "Clear data"\n\n' +
+        'Firefox: Press Cmd+Shift+Delete (Mac) or Ctrl+Shift+Delete (Windows)\n' +
+        'Check "Cache" and click "Clear Now"\n\n' +
+        'Note: You will need to re-enter your Immich settings after clearing.'
+      );
+
+      // Close modal since settings were cleared
+      onClose();
+    } catch (error) {
+      console.error('Failed to clear cache:', error);
+      alert('Failed to clear cache. See console for details.');
+    } finally {
+      setClearing(false);
+    }
+  };
 
   const handleTest = async () => {
     if (!url || !apiKey) {
@@ -146,6 +212,28 @@ export function SettingsModal({ onClose, onSave, initialConfig }: SettingsModalP
           <p className={styles.corsHint}>
             Note: Connection test may fail due to CORS. You can skip the test and save anyway.
           </p>
+
+          {storageUsage && (
+            <div className={styles.storageInfo}>
+              <div className={styles.storageLabel}>Storage Usage:</div>
+              <div className={styles.storageText}>
+                {formatBytes(storageUsage.usage)} / {formatBytes(storageUsage.quota)} used
+                {storageUsage.quota > 0 && (
+                  <span className={styles.storagePercent}>
+                    {' '}({Math.round((storageUsage.usage / storageUsage.quota) * 100)}%)
+                  </span>
+                )}
+              </div>
+              <button
+                className={styles.clearButton}
+                onClick={handleClearCache}
+                disabled={clearing}
+              >
+                {clearing ? 'Clearing...' : 'Clear Cache & Settings'}
+              </button>
+            </div>
+          )}
+
           <div className={styles.actions}>
             <button className={styles.cancelButton} onClick={onClose}>
               Cancel
