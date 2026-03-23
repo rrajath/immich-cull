@@ -132,7 +132,48 @@ export class ImmichService {
   }
 
   /**
+   * Search assets by date range (for Library view)
+   * Uses /api/search/metadata endpoint with createdAfter and createdBefore
+   */
+  async searchAssetsByDateRange(
+    createdAfter: string,
+    createdBefore: string
+  ): Promise<{ assets: ImmichAsset[]; count: number }> {
+    const response = await fetch(
+      `${this.baseUrl}/api/search/metadata`,
+      {
+        method: "POST",
+        headers: {
+          "x-api-key": this.config.apiKey,
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+        },
+        body: JSON.stringify({
+          createdAfter,
+          createdBefore,
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to search assets: ${response.statusText}`);
+    }
+
+    const result = await response.json();
+    const allAssets: ImmichAsset[] = result.assets?.items || [];
+
+    // Filter to only images
+    const imageAssets = allAssets.filter((asset: ImmichAsset) => asset.type === "IMAGE");
+
+    return {
+      assets: imageAssets,
+      count: imageAssets.length,
+    };
+  }
+
+  /**
    * Fetch all assets (for Library view when Immich is configured)
+   * @deprecated Use searchAssetsByDateRange for better reverse chronological ordering
    */
   async getAllAssets(
     page: number = 1,

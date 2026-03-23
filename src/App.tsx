@@ -69,6 +69,11 @@ function AppContent() {
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
+  // Date range state for Library view (7-day windows going backwards)
+  const [libraryDateRange, setLibraryDateRange] = useState<{
+    createdAfter: Date;
+    createdBefore: Date;
+  } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -90,10 +95,10 @@ function AppContent() {
     }
   }, [immichService]);
 
-  // Load assets from Immich when configured (load 50 for Library view)
+  // Load assets from Immich when configured (use date-based for Library view)
   useEffect(() => {
     if (immichService && images.length === 0) {
-      loadImmichAssets(1, undefined, 50);
+      loadLibraryAssetsByDateRange();
     }
   }, [immichService]);
 
@@ -170,9 +175,86 @@ function AppContent() {
     }
   };
 
+  /**
+   * Load library assets by date range (7-day windows)
+   * Initial load: last 7 days
+   * Subsequent loads: next 7 days backwards
+   */
+  const loadLibraryAssetsByDateRange = async (isLoadMore = false) => {
+    if (!immichService) return;
+
+    try {
+      if (isLoadMore) {
+        setLoadingMore(true);
+      } else {
+        setLoading(true);
+      }
+
+      let createdBefore: Date;
+      let createdAfter: Date;
+
+      if (isLoadMore && libraryDateRange) {
+        // Load next 7 days backwards
+        createdBefore = libraryDateRange.createdAfter;
+        createdAfter = new Date(createdBefore);
+        createdAfter.setDate(createdAfter.getDate() - 7);
+      } else {
+        // Initial load: last 7 days
+        createdBefore = new Date();
+        createdAfter = new Date();
+        createdAfter.setDate(createdAfter.getDate() - 7);
+      }
+
+      const result = await immichService.searchAssetsByDateRange(
+        createdAfter.toISOString(),
+        createdBefore.toISOString()
+      );
+
+      const newImages = await immichService.assetsToImageItems(result.assets);
+
+      if (isLoadMore) {
+        setImages((prev) => [...prev, ...newImages]);
+        showNotification(
+          `Loaded ${result.count} ${result.count === 1 ? 'photo' : 'photos'} from ${createdAfter.toLocaleDateString()} to ${createdBefore.toLocaleDateString()}`,
+          'info'
+        );
+      } else {
+        setImages(newImages);
+        showNotification(
+          `Loaded ${result.count} ${result.count === 1 ? 'photo' : 'photos'} from the last 7 days`,
+          'info'
+        );
+      }
+
+      // Update date range for next load
+      setLibraryDateRange({ createdAfter, createdBefore });
+
+      // Always set hasMore to true for Library (can keep loading older photos)
+      setHasMore(true);
+    } catch (error) {
+      showNotification(
+        error instanceof Error ? error.message : 'Failed to load library assets',
+        'error'
+      );
+    } finally {
+      setLoading(false);
+      setLoadingMore(false);
+    }
+  };
+
   const handleLoadMore = () => {
+    const albumId = searchParams.get('albumId');
+    const pathAlbumId = window.location.pathname.match(/\/albums\/([^\/]+)/)?.[1];
+    const actualAlbumId = albumId || pathAlbumId;
+
     if (!loadingMore && hasMore) {
-      loadImmichAssets(currentPage + 1);
+      if (actualAlbumId) {
+        // Album view: use page-based pagination
+        loadImmichAssets(currentPage + 1);
+      } else {
+        // Library view: use date-based pagination
+        loadLibraryAssetsByDateRange(true);
+      }
     }
   };
 
@@ -332,11 +414,11 @@ function AppContent() {
                 className={styles.navButton}
                 onClick={() => {
                   if (immichConfig) {
-                    // Reset to library view with 50 photos
+                    // Reset to library view with last 7 days
                     setImages([]);
-                    setCurrentPage(1);
+                    setLibraryDateRange(null);
                     setHasMore(false);
-                    loadImmichAssets(1, undefined, 50);
+                    loadLibraryAssetsByDateRange();
                   }
                   navigate('/library');
                 }}
