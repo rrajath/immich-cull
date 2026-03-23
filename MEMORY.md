@@ -182,19 +182,180 @@ immich-cull/
 - Undo/redo mechanism for navigation history
 - EXIF timestamp extraction (Phase 3)
 
-### Phase 3: Immich API Integration (NOT STARTED)
+### Phase 3: Immich API Integration ✅ COMPLETE
 
-**Requirements**:
-- Immich API key authentication
-- Connect to Immich instance
-- Use Immich SDK for operations
-- Fetch images from Immich instead of local files
+**Main Commit**: `d4168da` - "feat: add thumbnail grid view for albums with jump-to-photo functionality"
 
-**Architecture Considerations**:
-- Create `ImmichImageSource` implementing `IImageSource`
-- Add configuration in `.env` for API URL and key
-- Update `imageSource` singleton to factory function
-- May need to add Immich SDK as dependency
+Successfully implemented comprehensive Immich integration with albums workflow, thumbnail grid, and secure API access:
+
+#### Features Implemented
+
+1. **Settings & Configuration**
+   - ✅ Settings modal with Immich URL and API key input
+   - ✅ Connection testing (validates /api/server/ping endpoint)
+   - ✅ localStorage persistence for configuration
+   - ✅ Storage usage display (shows MB/GB used with percentage)
+   - ✅ Clear cache button with platform-specific instructions
+   - ✅ Secure credential storage
+
+2. **Albums Workflow**
+   - ✅ Albums list view with thumbnails and asset counts
+   - ✅ Album detail view with responsive thumbnail grid (200px min)
+   - ✅ Click album → Thumbnail grid → Click photo → Comparison view
+   - ✅ Jump to any photo: Click thumbnail #47 → Start comparison at photo 47/48
+   - ✅ Photo index displayed on each thumbnail (#1, #2, etc.)
+   - ✅ Filenames shown below thumbnails
+   - ✅ Hover effects with amber border
+   - ✅ Back to Albums navigation
+
+3. **Pagination**
+   - ✅ Load 20 assets at a time
+   - ✅ "Load More Photos" button appears when more available
+   - ✅ Position preserved when loading more (stays at current photo)
+   - ✅ Loading state indicators
+
+4. **EXIF Timestamps**
+   - ✅ Extract dateTimeOriginal from exifInfo (primary)
+   - ✅ Fallback to localDateTime (secondary)
+   - ✅ Fallback to fileCreatedAt (tertiary)
+   - ✅ Accurate burst grouping based on capture time
+
+5. **Deletion**
+   - ✅ Server-side trash deletion via Immich API
+   - ✅ Soft delete (move to trash, not permanent)
+   - ✅ Success/error notifications
+   - ✅ Updated count display after deletion
+   - ✅ Prevent deletion of pinned images
+
+6. **Security & Performance**
+   - ✅ API key only in request headers (never in URLs)
+   - ✅ Images fetched as blobs, converted to object URLs
+   - ✅ Proper memory management (revoke object URLs on unmount)
+   - ✅ Vite proxy for development (avoids CORS)
+   - ✅ Secure authentication flow
+
+7. **UX Improvements**
+   - ✅ Loading indicators when clicking albums
+   - ✅ Navigation moved to top bar (no overlap with photos)
+   - ✅ Filenames below photos (not overlapping)
+   - ✅ Stats in top bar (not overlapping with buttons)
+   - ✅ Smooth transitions and loading states
+   - ✅ Error notifications with helpful messages
+
+#### Architecture Decisions
+
+1. **Immich Service** (`src/services/immichService.ts`)
+   - REST API client for Immich server
+   - Methods: getAlbums(), getAlbumAssets(), getAllAssets(), moveToTrash()
+   - Secure image fetching: getAssetThumbnailUrl(), getAssetUrl() return Promise<string> (blob URLs)
+   - EXIF timestamp extraction in assetsToImageItems()
+   - Uses relative URLs in dev mode (proxy), full URLs in production
+
+2. **Configuration Service** (`src/services/configService.ts`)
+   - localStorage persistence for ImmichConfig (url, apiKey)
+   - load(), save(), clear() methods
+   - Singleton pattern for app-wide access
+
+3. **Routing Structure**
+   - `/` - HomePage (Library/Groups/Albums options)
+   - `/library` - Comparison view (with optional ?albumId=X&startIndex=Y)
+   - `/groups` - Groups view
+   - `/albums` - Albums list
+   - `/albums/:albumId` - Album detail (thumbnail grid)
+
+4. **New Components**
+   - `SettingsModal` - Configuration UI with connection test, storage display
+   - `Notification` - Toast notifications (success/error/info)
+   - `AlbumsListView` - Grid of albums with thumbnails
+   - `AlbumDetailView` - Thumbnail grid for specific album
+   - `AlbumThumbnail` - Async thumbnail loading component with memory management
+
+5. **State Management Updates**
+   - `useImageComparer`: Added preservePosition and startIndex parameters
+   - `ImageComparer`: Added startIndex prop for jump-to-photo
+   - `LibraryPage`: Stats state, loading states, top nav with stats display
+   - `App.tsx`: Immich service, albums, loading/loadingMore states
+
+6. **Type System Updates** (`src/types/index.ts`)
+   - `ImageItem.file` now `File | null` (Immich assets have no File object)
+   - `ImmichConfig` interface (url, apiKey)
+   - `ImmichAlbum` interface (id, albumName, albumThumbnailAssetId, assetCount, etc.)
+   - `ImmichAsset` interface (id, type, originalFileName, exifInfo, etc.)
+
+7. **Vite Configuration** (`vite.config.ts`)
+   - Proxy /api/* requests to Immich server in development
+   - Avoids CORS issues during local development
+   - changeOrigin: true, secure: false for self-signed certificates
+
+#### File Structure Updates
+
+```
+immich-cull/
+├── src/
+│   ├── components/
+│   │   ├── ImageComparer.{tsx,module.css} (updated: startIndex, stats callback)
+│   │   ├── ImagePane.{tsx,module.css} (updated: removed imageName)
+│   │   ├── KeyboardHelp.{tsx,module.css}
+│   │   ├── SettingsModal.{tsx,module.css}    ← NEW
+│   │   └── Notification.{tsx,module.css}     ← NEW
+│   ├── hooks/
+│   │   ├── useImageComparer.ts (updated: preservePosition, startIndex)
+│   │   └── useKeyboardShortcuts.ts
+│   ├── pages/
+│   │   ├── HomePage.{tsx,module.css} (updated: Albums option)
+│   │   ├── GroupsView.{tsx,module.css}
+│   │   ├── LibraryPage.{tsx,module.css} (updated: top nav, stats, loading)
+│   │   ├── AlbumsListView.{tsx,module.css}   ← NEW
+│   │   └── AlbumDetailView.{tsx,module.css}  ← NEW
+│   ├── services/
+│   │   ├── imageSource.ts
+│   │   ├── trashService.ts
+│   │   ├── immichService.ts                  ← NEW
+│   │   └── configService.ts                  ← NEW
+│   ├── utils/
+│   │   └── burstGrouping.ts
+│   ├── types/
+│   │   └── index.ts (updated: ImageItem.file nullable)
+│   └── App.{tsx,module.css} (major updates: routing, Immich integration)
+├── vite.config.ts (updated: proxy configuration)
+└── package.json (updated: added @immich/sdk, react-router-dom, trash)
+```
+
+#### Commit History (Phase 3)
+
+1. **[Phase 3 main]** - "feat: implement Phase 3 - Immich API integration"
+2. **bc7566c** - "fix: improve connection test error handling and add CORS guidance"
+3. **2056c5b** - "fix: use correct /api/server/ping endpoint"
+4. **1923c60** - "fix: replace smart quotes with straight quotes in SettingsModal"
+5. **77c9d88** - "fix: replace smart quotes with straight quotes in immichService"
+6. **9b314b8** - "fix: add Vite proxy to avoid CORS issues"
+7. **ecd4c7d** - "fix: secure image loading by using headers instead of query params"
+8. **08d7aa6** - "fix: load album assets when clicking on an album"
+9. **d8772fe** - "fix: improve UX with loading states, layout fixes, and image updates"
+10. **99e4c63** - "fix: preserve position when loading more photos and move stats to top bar"
+11. **bef8d14** - "fix: prevent infinite loop in stats update by using useEffect"
+12. **e20e4be** - "feat: add storage usage display and cache clearing"
+13. **d4168da** - "feat: add thumbnail grid view for albums with jump-to-photo functionality"
+
+#### Known Issues & Improvements
+
+**Resolved**:
+- ✅ CORS errors (fixed with Vite proxy)
+- ✅ Smart quotes character encoding (replaced with straight quotes)
+- ✅ API key exposure in URLs (now in headers only)
+- ✅ Navigation overlapping photos (moved to top bar)
+- ✅ Filenames overlapping photos (moved below)
+- ✅ Position reset on Load More (now preserved)
+- ✅ Stats overlapping buttons (moved to top bar)
+- ✅ Infinite loop on stats update (fixed with useEffect)
+- ✅ Album switching showing old photos (immediate clear + loading state)
+
+**Future Enhancements**:
+- Production build optimization
+- Error retry mechanisms
+- Bulk operations (mark multiple, batch delete)
+- Keyboard shortcuts in thumbnail grid
+- Search/filter in albums list
 
 ### Phase 4: Docker Deployment (NOT STARTED)
 

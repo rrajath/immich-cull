@@ -25,7 +25,7 @@ This project is being developed incrementally across 4 phases. **Always respect 
 - Visual indicators for marked images
 - **No Immich integration, no API keys, no backend**
 
-### Phase 2 (Current) ✅ Complete
+### Phase 2 ✅ Complete
 - **Time-based burst grouping** (photos grouped by 30-minute gap, configurable)
 - **Library/Groups navigation** (HomePage with two viewing modes)
 - **Groups view** with thumbnail stacks, photo counts, and dates
@@ -35,11 +35,21 @@ This project is being developed incrementally across 4 phases. **Always respect 
 - Uses `file.lastModified` timestamps (Phase 3 will add EXIF timestamp extraction)
 - Future enhancements: Enhanced review queue with keep/skip actions, Undo/redo mechanism
 
-### Phase 3
-- Immich API integration
-- API key authentication
-- Connect to actual Immich instance
-- Use Immich SDK for operations
+### Phase 3 ✅ Complete
+- **Immich API integration** with REST API
+- **Settings modal** for Immich URL and API key configuration (localStorage persistence)
+- **Albums-based workflow**: Browse albums, view thumbnail grid, jump to comparison
+- **Album detail view**: Thumbnail grid with click-to-jump functionality
+- **Pagination**: Load 20 assets at a time with "Load More" button
+- **EXIF timestamp extraction** for accurate burst grouping (dateTimeOriginal → localDateTime → fileCreatedAt)
+- **Server-side trash deletion** via Immich API (soft delete)
+- **Secure image loading**: API key in headers (not URL), images fetched as blobs
+- **Storage management**: Display usage, clear cache button with instructions
+- **Vite proxy** for development to avoid CORS issues
+- **Connection testing** with helpful error messages
+- **Notification system** for user feedback
+- **Position preservation** when loading more photos
+- **Jump to photo**: Click thumbnail to start comparison at that photo
 
 ### Phase 4
 - Dockerization
