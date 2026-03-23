@@ -8,8 +8,10 @@ interface AlbumDetailViewProps {
   albumName?: string;
   getThumbnailUrl: (assetId: string) => Promise<string>;
   onLoadMore?: () => void;
+  onLoadAll?: () => void;
   hasMore?: boolean;
   loadingMore?: boolean;
+  loadingAll?: boolean;
 }
 
 function Thumbnail({
@@ -74,8 +76,10 @@ export function AlbumDetailView({
   albumName,
   getThumbnailUrl,
   onLoadMore,
+  onLoadAll,
   hasMore = false,
   loadingMore = false,
+  loadingAll = false,
 }: AlbumDetailViewProps) {
   const navigate = useNavigate();
   const { albumId } = useParams();
@@ -118,15 +122,26 @@ export function AlbumDetailView({
             ))}
           </div>
 
-          {hasMore && onLoadMore && (
+          {hasMore && (onLoadMore || onLoadAll) && (
             <div className={styles.loadMoreContainer}>
-              <button
-                className={styles.loadMoreButton}
-                onClick={onLoadMore}
-                disabled={loadingMore}
-              >
-                {loadingMore ? 'Loading...' : 'Load More Photos'}
-              </button>
+              {onLoadMore && (
+                <button
+                  className={styles.loadMoreButton}
+                  onClick={onLoadMore}
+                  disabled={loadingMore || loadingAll}
+                >
+                  {loadingMore ? 'Loading...' : 'Load More Photos'}
+                </button>
+              )}
+              {onLoadAll && (
+                <button
+                  className={styles.loadAllButton}
+                  onClick={onLoadAll}
+                  disabled={loadingMore || loadingAll}
+                >
+                  {loadingAll ? 'Loading All...' : 'Load All Photos'}
+                </button>
+              )}
             </div>
           )}
         </>

@@ -24,15 +24,19 @@ function AlbumDetailViewWrapper({
   albums,
   getThumbnailUrl,
   onLoadMore,
+  onLoadAll,
   hasMore,
   loadingMore,
+  loadingAll,
 }: {
   images: ImageItem[];
   albums: ImmichAlbum[];
   getThumbnailUrl: (assetId: string) => Promise<string>;
   onLoadMore: () => void;
+  onLoadAll: () => void;
   hasMore: boolean;
   loadingMore: boolean;
+  loadingAll: boolean;
 }) {
   const { albumId } = useParams();
   const album = albums.find((a) => a.id === albumId);
@@ -43,8 +47,10 @@ function AlbumDetailViewWrapper({
       albumName={album?.albumName}
       getThumbnailUrl={getThumbnailUrl}
       onLoadMore={onLoadMore}
+      onLoadAll={onLoadAll}
       hasMore={hasMore}
       loadingMore={loadingMore}
+      loadingAll={loadingAll}
     />
   );
 }
@@ -59,6 +65,7 @@ function AppContent() {
   const [albums, setAlbums] = useState<ImmichAlbum[]>([]);
   const [notification, setNotification] = useState<NotificationState | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [loadingAll, setLoadingAll] = useState(false);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -83,10 +90,10 @@ function AppContent() {
     }
   }, [immichService]);
 
-  // Load assets from Immich when configured
+  // Load assets from Immich when configured (load 50 for Library view)
   useEffect(() => {
     if (immichService && images.length === 0) {
-      loadImmichAssets(1);
+      loadImmichAssets(1, undefined, 50);
     }
   }, [immichService]);
 
@@ -120,10 +127,12 @@ function AppContent() {
     }
   };
 
-  const loadImmichAssets = async (page: number, specificAlbumId?: string) => {
+  const loadImmichAssets = async (page: number, specificAlbumId?: string, customPageSize?: number) => {
     if (!immichService) return;
 
     const albumId = specificAlbumId || searchParams.get('albumId');
+    // Use 20 for albums, 50 for library by default, or custom page size
+    const pageSize = customPageSize || (albumId ? 20 : 50);
 
     try {
       // Set loading state based on whether it's initial load or loading more
@@ -135,9 +144,9 @@ function AppContent() {
 
       let result;
       if (albumId) {
-        result = await immichService.getAlbumAssets(albumId, page, 20);
+        result = await immichService.getAlbumAssets(albumId, page, pageSize);
       } else {
-        result = await immichService.getAllAssets(page, 20);
+        result = await immichService.getAllAssets(page, pageSize);
       }
 
       const newImages = await immichService.assetsToImageItems(result.assets);
@@ -164,6 +173,36 @@ function AppContent() {
   const handleLoadMore = () => {
     if (!loadingMore && hasMore) {
       loadImmichAssets(currentPage + 1);
+    }
+  };
+
+  const handleLoadAll = async () => {
+    if (!immichService || !hasMore || loadingAll) return;
+
+    const albumId = searchParams.get('albumId');
+    const pathAlbumId = window.location.pathname.match(/\/albums\/([^\/]+)/)?.[1];
+    const actualAlbumId = albumId || pathAlbumId;
+
+    if (!actualAlbumId) return;
+
+    try {
+      setLoadingAll(true);
+
+      // Load ALL remaining assets from the album
+      const allAssets = await immichService.getAllAlbumAssets(actualAlbumId);
+      const allImages = await immichService.assetsToImageItems(allAssets);
+
+      setImages(allImages);
+      setHasMore(false);
+
+      showNotification(`Loaded all ${allImages.length} photos`, 'success');
+    } catch (error) {
+      showNotification(
+        error instanceof Error ? error.message : 'Failed to load all assets',
+        'error'
+      );
+    } finally {
+      setLoadingAll(false);
     }
   };
 
@@ -289,7 +328,19 @@ function AppContent() {
               <button className={styles.navButton} onClick={() => navigate('/')}>
                 Home
               </button>
-              <button className={styles.navButton} onClick={() => navigate('/library')}>
+              <button
+                className={styles.navButton}
+                onClick={() => {
+                  if (immichConfig) {
+                    // Reset to library view with 50 photos
+                    setImages([]);
+                    setCurrentPage(1);
+                    setHasMore(false);
+                    loadImmichAssets(1, undefined, 50);
+                  }
+                  navigate('/library');
+                }}
+              >
                 Library
               </button>
               <button className={styles.navButton} onClick={() => navigate('/groups')}>
@@ -347,6 +398,7 @@ function AppContent() {
                 loading={loading}
                 onDelete={immichService ? handleDelete : undefined}
                 onDeleteComplete={immichService ? handleDeleteComplete : undefined}
+                getThumbnailUrl={immichService ? (id) => immichService.getAssetThumbnailUrl(id) : undefined}
               />
             }
           />
@@ -370,8 +422,10 @@ function AppContent() {
                     albums={albums}
                     getThumbnailUrl={(id) => immichService.getAssetThumbnailUrl(id)}
                     onLoadMore={handleLoadMore}
+                    onLoadAll={handleLoadAll}
                     hasMore={hasMore}
                     loadingMore={loadingMore}
+                    loadingAll={loadingAll}
                   />
                 }
               />

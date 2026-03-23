@@ -107,6 +107,31 @@ export class ImmichService {
   }
 
   /**
+   * Fetch ALL assets from an album (no pagination)
+   */
+  async getAllAlbumAssets(albumId: string): Promise<ImmichAsset[]> {
+    const response = await fetch(
+      `${this.baseUrl}/api/albums/${albumId}`,
+      {
+        headers: {
+          "x-api-key": this.config.apiKey,
+          "Accept": "application/json",
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch album assets: ${response.statusText}`);
+    }
+
+    const album = await response.json();
+    const allAssets: ImmichAsset[] = album.assets || [];
+
+    // Filter to only images
+    return allAssets.filter((asset: ImmichAsset) => asset.type === "IMAGE");
+  }
+
+  /**
    * Fetch all assets (for Library view when Immich is configured)
    */
   async getAllAssets(

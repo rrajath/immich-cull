@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { ImageComparer } from '../components/ImageComparer';
 import { ImageItem } from '../types';
@@ -13,6 +13,64 @@ interface LibraryPageProps {
   loading?: boolean;
   onDelete?: (imageIds: string[]) => Promise<void>;
   onDeleteComplete?: (count: number) => void;
+  getThumbnailUrl?: (assetId: string) => Promise<string>;
+}
+
+function Thumbnail({
+  image,
+  index,
+  getThumbnailUrl,
+  onClick,
+}: {
+  image: ImageItem;
+  index: number;
+  getThumbnailUrl: (assetId: string) => Promise<string>;
+  onClick: () => void;
+}) {
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    let objectUrl: string | null = null;
+
+    getThumbnailUrl(image.id)
+      .then((url) => {
+        if (mounted) {
+          objectUrl = url;
+          setThumbnailUrl(url);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load thumbnail:', err);
+        if (mounted) {
+          setError(true);
+        }
+      });
+
+    return () => {
+      mounted = false;
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [image.id, getThumbnailUrl]);
+
+  return (
+    <div className={styles.thumbnailCard} onClick={onClick}>
+      <div className={styles.thumbnailImage}>
+        {error ? (
+          <div className={styles.placeholder}>📷</div>
+        ) : !thumbnailUrl ? (
+          <div className={styles.placeholder}>Loading...</div>
+        ) : (
+          <img src={thumbnailUrl} alt={image.name} />
+        )}
+      </div>
+      <div className={styles.thumbnailName}>{image.name}</div>
+      <div className={styles.thumbnailIndex}>#{index + 1}</div>
+    </div>
+  );
 }
 
 export function LibraryPage({
@@ -24,6 +82,7 @@ export function LibraryPage({
   loading = false,
   onDelete,
   onDeleteComplete,
+  getThumbnailUrl,
 }: LibraryPageProps) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -33,6 +92,10 @@ export function LibraryPage({
   const startIndex = startIndexParam ? parseInt(startIndexParam, 10) : undefined;
   const [stats, setStats] = useState({ leftIndex: 0, rightIndex: 0, total: 0, markedCount: 0 });
 
+  // Determine if we should show thumbnail grid or comparison view
+  // Show thumbnails if: no groupId, no albumId, no startIndex
+  const showThumbnails = !activeGroupId && !albumId && startIndex === undefined && getThumbnailUrl;
+
   const handleBackToGroups = () => {
     navigate('/groups');
   };
@@ -41,6 +104,62 @@ export function LibraryPage({
     navigate('/albums');
   };
 
+  const handleThumbnailClick = (index: number) => {
+    navigate(`/library?startIndex=${index}`);
+  };
+
+  // Thumbnail grid view
+  if (showThumbnails) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.header}>
+          <h1 className={styles.title}>Library</h1>
+          <div className={styles.stats}>
+            {images.length} {images.length === 1 ? 'photo' : 'photos'}
+          </div>
+        </div>
+
+        {loading ? (
+          <div className={styles.loadingContainer}>
+            <div className={styles.loadingSpinner}></div>
+            <div className={styles.loadingText}>Loading photos...</div>
+          </div>
+        ) : images.length === 0 ? (
+          <div className={styles.empty}>
+            <p>No photos in library</p>
+          </div>
+        ) : (
+          <>
+            <div className={styles.grid}>
+              {images.map((image, index) => (
+                <Thumbnail
+                  key={image.id}
+                  image={image}
+                  index={index}
+                  getThumbnailUrl={getThumbnailUrl!}
+                  onClick={() => handleThumbnailClick(index)}
+                />
+              ))}
+            </div>
+
+            {hasMore && onLoadMore && (
+              <div className={styles.loadMoreContainer}>
+                <button
+                  className={styles.loadMoreButton}
+                  onClick={onLoadMore}
+                  disabled={loadingMore}
+                >
+                  {loadingMore ? 'Loading...' : 'Load More Photos'}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
+
+  // Comparison view
   return (
     <div className={styles.container}>
       {(activeGroupId || albumId) && (
