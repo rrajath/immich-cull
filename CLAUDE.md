@@ -39,10 +39,10 @@ This project is being developed incrementally across 4 phases. **Always respect 
 - **Immich API integration** with REST API
 - **Settings modal** for Immich URL and API key configuration (localStorage persistence)
 - **Albums-based workflow**: Browse albums, view thumbnail grid, jump to comparison
-- **Album detail view**: Thumbnail grid with click-to-jump functionality
-- **Pagination**: Load 20 assets at a time with "Load More" button
+- **Album detail view**: Thumbnail grid with click-to-jump functionality, scrollable pages
+- **Pagination**: Load 20 assets at a time with inline "Load More" button in top bar
 - **EXIF timestamp extraction** for accurate burst grouping (dateTimeOriginal → localDateTime → fileCreatedAt)
-- **Server-side trash deletion** via Immich API (soft delete)
+- **Server-side deletion** via Immich API (DELETE /api/assets endpoint)
 - **Secure image loading**: API key in headers (not URL), images fetched as blobs
 - **Storage management**: Display usage, clear cache button with instructions
 - **Vite proxy** for development to avoid CORS issues
@@ -50,6 +50,11 @@ This project is being developed incrementally across 4 phases. **Always respect 
 - **Notification system** for user feedback
 - **Position preservation** when loading more photos
 - **Jump to photo**: Click thumbnail to start comparison at that photo
+- **Loading indicators**: Spinners during asset loading to prevent confusion
+- **Image count display**: Shows "X/Y images loaded" format in album view
+- **Scrollable views**: Both Library and Album detail pages support scrolling
+- **Smart navigation**: Library button properly clears album state and loads date-based assets
+- **Inline Load More**: Button appears in top bar when reaching end of list for seamless loading
 
 ### Phase 4
 - Dockerization

@@ -6,7 +6,7 @@ This file tracks progress and implementation details for future Claude Code sess
 
 **Immich Cull** - A photo culling web application for comparing and selecting the best shots from an Immich photo library. Built with React, TypeScript, and Bun.
 
-**Current Phase**: Phase 2 ✅ Complete
+**Current Phase**: Phase 3 ✅ Complete
 **Dev Server**: Running on http://localhost:5173/
 
 ## Phase Progress
@@ -241,6 +241,11 @@ Successfully implemented comprehensive Immich integration with albums workflow, 
    - ✅ Stats in top bar (not overlapping with buttons)
    - ✅ Smooth transitions and loading states
    - ✅ Error notifications with helpful messages
+   - ✅ Scrollable pages (Library and Album detail views)
+   - ✅ Image count display showing progress ("20/150 images loaded")
+   - ✅ Inline Load More button in top bar (appears at end of list)
+   - ✅ Smart navigation (Library button properly clears album state)
+   - ✅ Date-based library pagination (7-day windows going backwards)
 
 #### Architecture Decisions
 
@@ -336,6 +341,10 @@ immich-cull/
 11. **bef8d14** - "fix: prevent infinite loop in stats update by using useEffect"
 12. **e20e4be** - "feat: add storage usage display and cache clearing"
 13. **d4168da** - "feat: add thumbnail grid view for albums with jump-to-photo functionality"
+14. **2c2d377** - "feat: implement date-based pagination for Library with 7-day windows"
+15. **89c1c83** - "fix: prevent thumbnail squishing by allowing grid to scroll naturally"
+16. **7a9a7c9** - "fix: resolve thumbnail squishing and make Load More buttons visible"
+17. **9a0dc44** - "fix: improve UX with scrolling, API corrections, and inline Load More"
 
 #### Known Issues & Improvements
 
@@ -349,6 +358,15 @@ immich-cull/
 - ✅ Stats overlapping buttons (moved to top bar)
 - ✅ Infinite loop on stats update (fixed with useEffect)
 - ✅ Album switching showing old photos (immediate clear + loading state)
+- ✅ Album detail page not scrollable (added height: 100vh + overflow-y: auto)
+- ✅ Library page not scrollable (same fix as album detail)
+- ✅ Image count showing only loaded count (now shows "X/Y images loaded")
+- ✅ Loading text instead of spinner in album view (added proper loading indicator)
+- ✅ Top bar missing in comparison view (now always displayed)
+- ✅ Library loading album images on navigation (fixed state clearing and routing)
+- ✅ Auto-loading library on app mount (now loads on-demand when navigating to /library)
+- ✅ Delete API endpoint incorrect (changed to DELETE /api/assets per Immich docs)
+- ✅ Load More button at bottom interrupting flow (moved to top bar, appears at end of list)
 
 **Future Enhancements**:
 - Production build optimization
@@ -356,6 +374,7 @@ immich-cull/
 - Bulk operations (mark multiple, batch delete)
 - Keyboard shortcuts in thumbnail grid
 - Search/filter in albums list
+- Date range selector for Library view
 
 ### Phase 4: Docker Deployment (NOT STARTED)
 
@@ -395,17 +414,18 @@ bun run lint
 ## Git Repository
 
 - **Branch**: master
-- **Latest Commit**: ad41ea3 "fix: center stats text and make keyboard help modal scrollable"
+- **Latest Commit**: 9a0dc44 "fix: improve UX with scrolling, API corrections, and inline Load More"
 - **Commit History** (most recent first):
-  - **ad41ea3** - "fix: center stats text and make keyboard help modal scrollable"
-  - **aa267d6** - "fix: restore bottom buttons visibility and add Groups navigation"
-  - **16ea6cd** - "feat: implement Phase 2 - time-based burst grouping with navigation"
-  - **de6cfde** - "feat: improve navigation and add trash service for deletions"
-  - **3ab042c** - "docs: update MEMORY.md with Phase 1 enhancement details"
-  - **e03ecd9** - "feat: add non-destructive deletion queue with mark/commit/cancel workflow"
-  - **1cfb391** - "docs: update MEMORY.md with zoom sensitivity fix"
-  - **e890a12** - "fix: reduce zoom sensitivity for smoother control"
-  - **d3cc274** - "feat: implement Phase 1 - local image comparison tool"
+  - **9a0dc44** - "fix: improve UX with scrolling, API corrections, and inline Load More"
+  - **7a9a7c9** - "fix: resolve thumbnail squishing and make Load More buttons visible"
+  - **89c1c83** - "fix: prevent thumbnail squishing by allowing grid to scroll naturally"
+  - **2c2d377** - "feat: implement date-based pagination for Library with 7-day windows"
+  - **03e5378** - "feat: add Load All button for albums and thumbnail grid for Library"
+  - **ad69a1b** - "docs: update project documentation with Phase 3 completion details"
+  - **d4168da** - "feat: add thumbnail grid view for albums with jump-to-photo functionality"
+  - **e20e4be** - "feat: add storage usage display and cache clearing"
+  - **bef8d14** - "fix: prevent infinite loop in stats update by using useEffect"
+  - **99e4c63** - "fix: preserve position when loading more photos and move stats to top bar"
 - **Remote**: None configured yet
 
 ## Next Session Checklist
