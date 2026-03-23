@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useImageComparer } from '../hooks/useImageComparer';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { ImagePane } from './ImagePane';
@@ -28,14 +28,16 @@ export function ImageComparer({ images, onDelete, onDeleteComplete, onStatsChang
   }
 
   // Update stats whenever they change
-  if (onStatsChange) {
-    onStatsChange({
-      leftIndex: comparer.leftIndex,
-      rightIndex: comparer.rightIndex,
-      total: comparer.images.length,
-      markedCount: comparer.markedForDeletion.size,
-    });
-  }
+  useEffect(() => {
+    if (onStatsChange) {
+      onStatsChange({
+        leftIndex: comparer.leftIndex,
+        rightIndex: comparer.rightIndex,
+        total: comparer.images.length,
+        markedCount: comparer.markedForDeletion.size,
+      });
+    }
+  }, [comparer.leftIndex, comparer.rightIndex, comparer.images.length, comparer.markedForDeletion.size, onStatsChange]);
 
   useKeyboardShortcuts({
     onNext: comparer.navigateNext,
