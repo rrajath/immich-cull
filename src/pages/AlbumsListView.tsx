@@ -54,7 +54,7 @@ export function AlbumsListView({ albums, getThumbnailUrl }: AlbumsListViewProps)
   const navigate = useNavigate();
 
   const handleAlbumClick = (albumId: string) => {
-    navigate(`/library?albumId=${albumId}`);
+    navigate(`/albums/${albumId}`);
   };
 
   const handleBackClick = () => {

@@ -1,5 +1,5 @@
 import { useState, useRef, useMemo, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useNavigate, useSearchParams } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useNavigate, useSearchParams, useParams } from 'react-router-dom';
 import { imageSource } from './services/imageSource';
 import { ImmichService, ImmichAlbum } from './services/immichService';
 import { configService } from './services/configService';
@@ -9,6 +9,7 @@ import { HomePage } from './pages/HomePage';
 import { GroupsView } from './pages/GroupsView';
 import { LibraryPage } from './pages/LibraryPage';
 import { AlbumsListView } from './pages/AlbumsListView';
+import { AlbumDetailView } from './pages/AlbumDetailView';
 import { SettingsModal, ImmichConfig } from './components/SettingsModal';
 import { Notification } from './components/Notification';
 import styles from './App.module.css';
@@ -16,6 +17,36 @@ import styles from './App.module.css';
 interface NotificationState {
   message: string;
   type: 'success' | 'error' | 'info';
+}
+
+function AlbumDetailViewWrapper({
+  images,
+  albums,
+  getThumbnailUrl,
+  onLoadMore,
+  hasMore,
+  loadingMore,
+}: {
+  images: ImageItem[];
+  albums: ImmichAlbum[];
+  getThumbnailUrl: (assetId: string) => Promise<string>;
+  onLoadMore: () => void;
+  hasMore: boolean;
+  loadingMore: boolean;
+}) {
+  const { albumId } = useParams();
+  const album = albums.find((a) => a.id === albumId);
+
+  return (
+    <AlbumDetailView
+      images={images}
+      albumName={album?.albumName}
+      getThumbnailUrl={getThumbnailUrl}
+      onLoadMore={onLoadMore}
+      hasMore={hasMore}
+      loadingMore={loadingMore}
+    />
+  );
 }
 
 function AppContent() {
@@ -62,14 +93,18 @@ function AppContent() {
   // Load album assets when albumId changes
   useEffect(() => {
     const albumId = searchParams.get('albumId');
-    if (immichService && albumId) {
+    // Extract albumId from URL path if present (for /albums/:albumId route)
+    const pathAlbumId = window.location.pathname.match(/\/albums\/([^\/]+)/)?.[1];
+    const actualAlbumId = albumId || pathAlbumId;
+
+    if (immichService && actualAlbumId) {
       // Clear images immediately to prevent showing old album images
       setImages([]);
       setCurrentPage(1);
       setHasMore(false);
-      loadImmichAssets(1);
+      loadImmichAssets(1, actualAlbumId);
     }
-  }, [searchParams.get('albumId'), immichService]);
+  }, [searchParams.get('albumId'), window.location.pathname, immichService]);
 
   const loadAlbums = async () => {
     if (!immichService) return;
@@ -85,10 +120,10 @@ function AppContent() {
     }
   };
 
-  const loadImmichAssets = async (page: number) => {
+  const loadImmichAssets = async (page: number, specificAlbumId?: string) => {
     if (!immichService) return;
 
-    const albumId = searchParams.get('albumId');
+    const albumId = specificAlbumId || searchParams.get('albumId');
 
     try {
       // Set loading state based on whether it's initial load or loading more
@@ -317,15 +352,30 @@ function AppContent() {
           />
           <Route path="/groups" element={<GroupsView groups={groups} />} />
           {immichConfig && immichService && (
-            <Route
-              path="/albums"
-              element={
-                <AlbumsListView
-                  albums={albums}
-                  getThumbnailUrl={(id) => immichService.getAssetThumbnailUrl(id)}
-                />
-              }
-            />
+            <>
+              <Route
+                path="/albums"
+                element={
+                  <AlbumsListView
+                    albums={albums}
+                    getThumbnailUrl={(id) => immichService.getAssetThumbnailUrl(id)}
+                  />
+                }
+              />
+              <Route
+                path="/albums/:albumId"
+                element={
+                  <AlbumDetailViewWrapper
+                    images={currentGroupImages}
+                    albums={albums}
+                    getThumbnailUrl={(id) => immichService.getAssetThumbnailUrl(id)}
+                    onLoadMore={handleLoadMore}
+                    hasMore={hasMore}
+                    loadingMore={loadingMore}
+                  />
+                }
+              />
+            </>
           )}
         </Routes>
       )}

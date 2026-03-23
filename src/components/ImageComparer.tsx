@@ -8,12 +8,13 @@ import styles from './ImageComparer.module.css';
 
 interface ImageComparerProps {
   images: ImageItem[];
+  startIndex?: number;
   onDelete?: (imageIds: string[]) => Promise<void>;
   onDeleteComplete?: (count: number) => void;
   onStatsChange?: (stats: { leftIndex: number; rightIndex: number; total: number; markedCount: number }) => void;
 }
 
-export function ImageComparer({ images, onDelete, onDeleteComplete, onStatsChange }: ImageComparerProps) {
+export function ImageComparer({ images, startIndex, onDelete, onDeleteComplete, onStatsChange }: ImageComparerProps) {
   const [showHelp, setShowHelp] = useState(false);
   const comparer = useImageComparer(onDelete, onDeleteComplete);
 
@@ -24,7 +25,7 @@ export function ImageComparer({ images, onDelete, onDeleteComplete, onStatsChang
       comparer.images.length > 0 &&
       comparer.images[0]?.id === images[0]?.id;
 
-    comparer.setImages(images, isLoadingMore);
+    comparer.setImages(images, isLoadingMore, startIndex);
   }
 
   // Update stats whenever they change

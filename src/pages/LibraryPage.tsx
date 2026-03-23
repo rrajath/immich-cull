@@ -29,6 +29,8 @@ export function LibraryPage({
   const navigate = useNavigate();
   const activeGroupId = groupId || searchParams.get('groupId');
   const albumId = searchParams.get('albumId');
+  const startIndexParam = searchParams.get('startIndex');
+  const startIndex = startIndexParam ? parseInt(startIndexParam, 10) : undefined;
   const [stats, setStats] = useState({ leftIndex: 0, rightIndex: 0, total: 0, markedCount: 0 });
 
   const handleBackToGroups = () => {
@@ -85,6 +87,7 @@ export function LibraryPage({
         <>
           <ImageComparer
             images={images}
+            startIndex={startIndex}
             onDelete={onDelete}
             onDeleteComplete={onDeleteComplete}
             onStatsChange={setStats}

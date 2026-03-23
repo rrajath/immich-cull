@@ -9,7 +9,7 @@ export interface UseImageComparerReturn {
   pinnedState: PinnedState;
   viewport: ViewportState;
   markedForDeletion: Set<string>;
-  setImages: (images: ImageItem[], preservePosition?: boolean) => void;
+  setImages: (images: ImageItem[], preservePosition?: boolean, startIndex?: number) => void;
   navigateNext: () => void;
   navigatePrevious: () => void;
   togglePin: () => void;
@@ -228,13 +228,19 @@ export function useImageComparer(
     setMarkedForDeletion(new Set());
   }, []);
 
-  const handleSetImages = useCallback((newImages: ImageItem[], preservePosition = false) => {
+  const handleSetImages = useCallback((newImages: ImageItem[], preservePosition = false, startIndex?: number) => {
     setImages(newImages);
 
     if (!preservePosition) {
-      // Reset everything when loading a new album
-      setLeftIndex(0);
-      setRightIndex(Math.min(1, newImages.length - 1));
+      // If startIndex is provided, start from that position
+      if (startIndex !== undefined && startIndex >= 0 && startIndex < newImages.length) {
+        setLeftIndex(startIndex);
+        setRightIndex(Math.min(startIndex + 1, newImages.length - 1));
+      } else {
+        // Default: start from the beginning
+        setLeftIndex(0);
+        setRightIndex(Math.min(1, newImages.length - 1));
+      }
       setPinnedState({ imageId: null, pane: null });
       setViewport(initialViewport);
       setMarkedForDeletion(new Set());
