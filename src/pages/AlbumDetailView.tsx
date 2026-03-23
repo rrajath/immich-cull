@@ -6,6 +6,8 @@ import styles from './AlbumDetailView.module.css';
 interface AlbumDetailViewProps {
   images: ImageItem[];
   albumName?: string;
+  totalCount?: number;
+  loading?: boolean;
   getThumbnailUrl: (assetId: string) => Promise<string>;
   onLoadMore?: () => void;
   onLoadAll?: () => void;
@@ -74,6 +76,8 @@ function Thumbnail({
 export function AlbumDetailView({
   images,
   albumName,
+  totalCount,
+  loading = false,
   getThumbnailUrl,
   onLoadMore,
   onLoadAll,
@@ -100,11 +104,16 @@ export function AlbumDetailView({
         </button>
         <h1 className={styles.title}>{albumName || 'Album'}</h1>
         <div className={styles.stats}>
-          {images.length} {images.length === 1 ? 'photo' : 'photos'}
+          {totalCount ? `${images.length}/${totalCount} images loaded` : `${images.length} ${images.length === 1 ? 'photo' : 'photos'}`}
         </div>
       </header>
 
-      {images.length === 0 ? (
+      {loading ? (
+        <div className={styles.loadingContainer}>
+          <div className={styles.loadingSpinner}></div>
+          <div className={styles.loadingText}>Loading photos...</div>
+        </div>
+      ) : images.length === 0 ? (
         <div className={styles.empty}>
           <p>No photos in this album</p>
         </div>

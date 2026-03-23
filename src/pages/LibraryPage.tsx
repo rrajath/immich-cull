@@ -162,26 +162,29 @@ export function LibraryPage({
   // Comparison view
   return (
     <div className={styles.container}>
-      {(activeGroupId || albumId) && (
-        <div className={styles.topNav}>
-          <div className={styles.navLeft}>
-            {activeGroupId && (
-              <>
-                <button className={styles.backButton} onClick={handleBackToGroups}>
-                  ← Back to Groups
-                </button>
-                <div className={styles.label}>Viewing Group</div>
-              </>
-            )}
-            {albumId && (
-              <>
-                <button className={styles.backButton} onClick={handleBackToAlbums}>
-                  ← Back to Albums
-                </button>
-                <div className={styles.label}>Viewing Album</div>
-              </>
-            )}
-          </div>
+      <div className={styles.topNav}>
+        <div className={styles.navLeft}>
+          {activeGroupId && (
+            <>
+              <button className={styles.backButton} onClick={handleBackToGroups}>
+                ← Back to Groups
+              </button>
+              <div className={styles.label}>Viewing Group</div>
+            </>
+          )}
+          {albumId && (
+            <>
+              <button className={styles.backButton} onClick={handleBackToAlbums}>
+                ← Back to Albums
+              </button>
+              <div className={styles.label}>Viewing Album</div>
+            </>
+          )}
+          {!activeGroupId && !albumId && (
+            <div className={styles.label}>Library</div>
+          )}
+        </div>
+        <div className={styles.statsAndActions}>
           <div className={styles.stats}>
             Viewing{' '}
             <span>
@@ -195,34 +198,30 @@ export function LibraryPage({
               </>
             )}
           </div>
+          {hasMore && onLoadMore && stats.rightIndex + 1 >= stats.total && (
+            <button
+              className={styles.loadMoreButtonInline}
+              onClick={onLoadMore}
+              disabled={loadingMore}
+            >
+              {loadingMore ? 'Loading...' : 'Load More'}
+            </button>
+          )}
         </div>
-      )}
+      </div>
       {loading ? (
         <div className={styles.loadingContainer}>
           <div className={styles.loadingSpinner}></div>
           <div className={styles.loadingText}>Loading assets...</div>
         </div>
       ) : (
-        <>
-          <ImageComparer
-            images={images}
-            startIndex={startIndex}
-            onDelete={onDelete}
-            onDeleteComplete={onDeleteComplete}
-            onStatsChange={setStats}
-          />
-          {hasMore && onLoadMore && (
-            <div className={styles.loadMoreContainer}>
-              <button
-                className={styles.loadMoreButton}
-                onClick={onLoadMore}
-                disabled={loadingMore}
-              >
-                {loadingMore ? 'Loading...' : 'Load More Photos'}
-              </button>
-            </div>
-          )}
-        </>
+        <ImageComparer
+          images={images}
+          startIndex={startIndex}
+          onDelete={onDelete}
+          onDeleteComplete={onDeleteComplete}
+          onStatsChange={setStats}
+        />
       )}
     </div>
   );

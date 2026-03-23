@@ -22,6 +22,7 @@ interface NotificationState {
 function AlbumDetailViewWrapper({
   images,
   albums,
+  loading,
   getThumbnailUrl,
   onLoadMore,
   onLoadAll,
@@ -31,6 +32,7 @@ function AlbumDetailViewWrapper({
 }: {
   images: ImageItem[];
   albums: ImmichAlbum[];
+  loading: boolean;
   getThumbnailUrl: (assetId: string) => Promise<string>;
   onLoadMore: () => void;
   onLoadAll: () => void;
@@ -45,6 +47,8 @@ function AlbumDetailViewWrapper({
     <AlbumDetailView
       images={images}
       albumName={album?.albumName}
+      totalCount={album?.assetCount}
+      loading={loading}
       getThumbnailUrl={getThumbnailUrl}
       onLoadMore={onLoadMore}
       onLoadAll={onLoadAll}
@@ -77,6 +81,7 @@ function AppContent() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const location = window.location;
 
   // Load Immich config on mount
   useEffect(() => {
@@ -95,12 +100,22 @@ function AppContent() {
     }
   }, [immichService]);
 
-  // Load assets from Immich when configured (use date-based for Library view)
+  // Load library assets when navigating to /library (without albumId)
   useEffect(() => {
-    if (immichService && images.length === 0) {
+    const isLibraryRoute = window.location.pathname === '/library';
+    const hasAlbumId = searchParams.get('albumId');
+    const hasStartIndex = searchParams.get('startIndex');
+
+    // Only load library assets if:
+    // 1. We're on /library route
+    // 2. No albumId in query (not viewing an album)
+    // 3. No startIndex (not in comparison view)
+    // 4. Images are empty (haven't loaded yet)
+    // 5. Immich is configured
+    if (isLibraryRoute && !hasAlbumId && !hasStartIndex && images.length === 0 && immichService) {
       loadLibraryAssetsByDateRange();
     }
-  }, [immichService]);
+  }, [window.location.pathname, searchParams, immichService]);
 
   // Load album assets when albumId changes
   useEffect(() => {
@@ -250,7 +265,7 @@ function AppContent() {
     if (!loadingMore && hasMore) {
       if (actualAlbumId) {
         // Album view: use page-based pagination
-        loadImmichAssets(currentPage + 1);
+        loadImmichAssets(currentPage + 1, actualAlbumId);
       } else {
         // Library view: use date-based pagination
         loadLibraryAssetsByDateRange(true);
@@ -357,6 +372,22 @@ function AppContent() {
     fileInputRef.current?.click();
   };
 
+  const handleNavigateToLibrary = () => {
+    // Reset to library view with last 7 days
+    setImages([]);
+    setLibraryDateRange(null);
+    setHasMore(false);
+    setCurrentPage(1);
+
+    // Navigate to clean /library URL (explicitly clear query params)
+    navigate({ pathname: '/library', search: '' }, { replace: true });
+
+    // Load library assets if Immich is configured
+    if (immichConfig) {
+      loadLibraryAssetsByDateRange();
+    }
+  };
+
   const handleSettingsSave = (config: ImmichConfig) => {
     configService.save(config);
     setImmichConfig(config);
@@ -412,16 +443,7 @@ function AppContent() {
               </button>
               <button
                 className={styles.navButton}
-                onClick={() => {
-                  if (immichConfig) {
-                    // Reset to library view with last 7 days
-                    setImages([]);
-                    setLibraryDateRange(null);
-                    setHasMore(false);
-                    loadLibraryAssetsByDateRange();
-                  }
-                  navigate('/library');
-                }}
+                onClick={handleNavigateToLibrary}
               >
                 Library
               </button>
@@ -468,7 +490,7 @@ function AppContent() {
         </div>
       ) : (
         <Routes>
-          <Route path="/" element={<HomePage immichConfigured={immichConfig !== null} />} />
+          <Route path="/" element={<HomePage immichConfigured={immichConfig !== null} onNavigateToLibrary={handleNavigateToLibrary} />} />
           <Route
             path="/library"
             element={
@@ -502,6 +524,7 @@ function AppContent() {
                   <AlbumDetailViewWrapper
                     images={currentGroupImages}
                     albums={albums}
+                    loading={loading}
                     getThumbnailUrl={(id) => immichService.getAssetThumbnailUrl(id)}
                     onLoadMore={handleLoadMore}
                     onLoadAll={handleLoadAll}

@@ -3,9 +3,10 @@ import styles from './HomePage.module.css';
 
 interface HomePageProps {
   immichConfigured?: boolean;
+  onNavigateToLibrary?: () => void;
 }
 
-export function HomePage({ immichConfigured = false }: HomePageProps) {
+export function HomePage({ immichConfigured = false, onNavigateToLibrary }: HomePageProps) {
   const navigate = useNavigate();
 
   return (
@@ -18,7 +19,13 @@ export function HomePage({ immichConfigured = false }: HomePageProps) {
       <div className={styles.optionsContainer}>
         <button
           className={`${styles.option} ${styles.library}`}
-          onClick={() => navigate('/library')}
+          onClick={() => {
+            if (onNavigateToLibrary) {
+              onNavigateToLibrary();
+            } else {
+              navigate('/library');
+            }
+          }}
         >
           <div className={styles.icon}>📚</div>
           <h2 className={styles.optionTitle}>Library</h2>

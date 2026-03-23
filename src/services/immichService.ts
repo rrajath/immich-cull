@@ -274,11 +274,11 @@ export class ImmichService {
   }
 
   /**
-   * Move assets to trash (soft delete)
+   * Delete assets (move to trash)
    */
   async moveToTrash(assetIds: string[]): Promise<void> {
-    const response = await fetch(`${this.baseUrl}/api/assets/trash/items`, {
-      method: "POST",
+    const response = await fetch(`${this.baseUrl}/api/assets`, {
+      method: "DELETE",
       headers: {
         "x-api-key": this.config.apiKey,
         "Content-Type": "application/json",
@@ -287,7 +287,7 @@ export class ImmichService {
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to move assets to trash: ${response.statusText}`);
+      throw new Error(`Failed to delete assets: ${response.statusText}`);
     }
   }
 }
