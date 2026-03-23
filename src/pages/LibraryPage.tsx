@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { ImageComparer } from '../components/ImageComparer';
 import { ImageItem } from '../types';
@@ -28,6 +29,7 @@ export function LibraryPage({
   const navigate = useNavigate();
   const activeGroupId = groupId || searchParams.get('groupId');
   const albumId = searchParams.get('albumId');
+  const [stats, setStats] = useState({ leftIndex: 0, rightIndex: 0, total: 0, markedCount: 0 });
 
   const handleBackToGroups = () => {
     navigate('/groups');
@@ -41,22 +43,37 @@ export function LibraryPage({
     <div className={styles.container}>
       {(activeGroupId || albumId) && (
         <div className={styles.topNav}>
-          {activeGroupId && (
-            <>
-              <button className={styles.backButton} onClick={handleBackToGroups}>
-                ← Back to Groups
-              </button>
-              <div className={styles.label}>Viewing Group</div>
-            </>
-          )}
-          {albumId && (
-            <>
-              <button className={styles.backButton} onClick={handleBackToAlbums}>
-                ← Back to Albums
-              </button>
-              <div className={styles.label}>Viewing Album</div>
-            </>
-          )}
+          <div className={styles.navLeft}>
+            {activeGroupId && (
+              <>
+                <button className={styles.backButton} onClick={handleBackToGroups}>
+                  ← Back to Groups
+                </button>
+                <div className={styles.label}>Viewing Group</div>
+              </>
+            )}
+            {albumId && (
+              <>
+                <button className={styles.backButton} onClick={handleBackToAlbums}>
+                  ← Back to Albums
+                </button>
+                <div className={styles.label}>Viewing Album</div>
+              </>
+            )}
+          </div>
+          <div className={styles.stats}>
+            Viewing{' '}
+            <span>
+              {stats.leftIndex + 1} / {stats.rightIndex + 1}
+            </span>{' '}
+            of <span>{stats.total}</span>
+            {stats.markedCount > 0 && (
+              <>
+                {' • '}
+                <span className={styles.deleteCount}>{stats.markedCount} marked</span>
+              </>
+            )}
+          </div>
         </div>
       )}
       {loading ? (
@@ -66,7 +83,12 @@ export function LibraryPage({
         </div>
       ) : (
         <>
-          <ImageComparer images={images} onDelete={onDelete} onDeleteComplete={onDeleteComplete} />
+          <ImageComparer
+            images={images}
+            onDelete={onDelete}
+            onDeleteComplete={onDeleteComplete}
+            onStatsChange={setStats}
+          />
           {hasMore && onLoadMore && (
             <div className={styles.loadMoreContainer}>
               <button

@@ -10,15 +10,31 @@ interface ImageComparerProps {
   images: ImageItem[];
   onDelete?: (imageIds: string[]) => Promise<void>;
   onDeleteComplete?: (count: number) => void;
+  onStatsChange?: (stats: { leftIndex: number; rightIndex: number; total: number; markedCount: number }) => void;
 }
 
-export function ImageComparer({ images, onDelete, onDeleteComplete }: ImageComparerProps) {
+export function ImageComparer({ images, onDelete, onDeleteComplete, onStatsChange }: ImageComparerProps) {
   const [showHelp, setShowHelp] = useState(false);
   const comparer = useImageComparer(onDelete, onDeleteComplete);
 
   // Set images when they change (including when more images are loaded)
   if (images.length > 0 && images.length !== comparer.images.length) {
-    comparer.setImages(images);
+    // If new images array is larger and starts with the same images, we're loading more
+    const isLoadingMore = images.length > comparer.images.length &&
+      comparer.images.length > 0 &&
+      comparer.images[0]?.id === images[0]?.id;
+
+    comparer.setImages(images, isLoadingMore);
+  }
+
+  // Update stats whenever they change
+  if (onStatsChange) {
+    onStatsChange({
+      leftIndex: comparer.leftIndex,
+      rightIndex: comparer.rightIndex,
+      total: comparer.images.length,
+      markedCount: comparer.markedForDeletion.size,
+    });
   }
 
   useKeyboardShortcuts({
@@ -85,20 +101,6 @@ export function ImageComparer({ images, onDelete, onDeleteComplete }: ImageCompa
             Next
             <span className={styles.kbd}>→</span>
           </button>
-        </div>
-
-        <div className={styles.stats}>
-          Viewing{' '}
-          <span>
-            {leftImage ? comparer.leftIndex + 1 : 0} / {rightImage ? comparer.rightIndex + 1 : 0}
-          </span>{' '}
-          of <span>{comparer.images.length}</span>
-          {comparer.markedForDeletion.size > 0 && (
-            <>
-              {' • '}
-              <span className={styles.deleteCount}>{comparer.markedForDeletion.size} marked</span>
-            </>
-          )}
         </div>
 
         <div className={styles.controlGroup}>

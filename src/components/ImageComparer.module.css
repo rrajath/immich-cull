@@ -68,7 +68,6 @@
   backdrop-filter: blur(12px);
   border-top: 1px solid rgba(255, 255, 255, 0.05);
   gap: 16px;
-  position: relative;
 }
 
 .controlGroup {
@@ -136,25 +135,6 @@
   font-size: 10px;
   color: rgba(255, 255, 255, 0.5);
   font-family: 'IBM Plex Mono', 'Courier New', monospace;
-}
-
-.stats {
-  font-family: 'IBM Plex Mono', 'Courier New', monospace;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
-  letter-spacing: 0.5px;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.stats span {
-  color: #fbbf24;
-  font-weight: 600;
-}
-
-.deleteCount {
-  color: #ef4444 !important;
 }
 
 .helpButton {
