@@ -15,7 +15,7 @@ export const defaultShortcuts: KeyboardShortcutConfig[] = [
   { key: 'd', action: 'MARK_DELETE', description: 'Mark/unmark for deletion' },
   { key: 'r', action: 'RESET_ZOOM', description: 'Reset zoom' },
   { key: 'Enter', action: 'COMMIT_DELETIONS', description: 'Commit deletions' },
-  { key: 'Escape', action: 'CANCEL_DELETIONS', description: 'Cancel deletions' },
+  { key: 'Escape', action: 'CANCEL_DELETIONS', description: 'Cancel deletions / Go back' },
   { key: '?', action: 'TOGGLE_HELP', description: 'Toggle keyboard shortcuts help' },
 ];
 

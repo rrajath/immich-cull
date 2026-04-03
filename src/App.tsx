@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, useNavigate, useSearchParams, useParams }
 import { imageSource } from './services/imageSource';
 import { ImmichService, ImmichAlbum } from './services/immichService';
 import { configService } from './services/configService';
+import { appSettingsService, AppSettings } from './services/appSettingsService';
 import { groupImagesByTime } from './utils/burstGrouping';
 import { ImageItem, ImageGroup } from './types';
 import { HomePage } from './pages/HomePage';
@@ -12,6 +13,7 @@ import { AlbumsListView } from './pages/AlbumsListView';
 import { AlbumDetailView } from './pages/AlbumDetailView';
 import { SettingsModal, ImmichConfig } from './components/SettingsModal';
 import { Notification } from './components/Notification';
+import { KeyboardHelp } from './components/KeyboardHelp';
 import styles from './App.module.css';
 
 interface NotificationState {
@@ -62,8 +64,9 @@ function AlbumDetailViewWrapper({
 function AppContent() {
   const [images, setImages] = useState<ImageItem[]>([]);
   const [isDragging, setIsDragging] = useState(false);
-  const [burstGapMinutes] = useState(30);
+  const [appSettings, setAppSettings] = useState<AppSettings>(appSettingsService.load());
   const [showSettings, setShowSettings] = useState(false);
+  const [showKeyboardHelp, setShowKeyboardHelp] = useState(false);
   const [immichConfig, setImmichConfig] = useState<ImmichConfig | null>(null);
   const [immichService, setImmichService] = useState<ImmichService | null>(null);
   const [albums, setAlbums] = useState<ImmichAlbum[]>([]);
@@ -305,8 +308,8 @@ function AppContent() {
 
   // Group images by time
   const groups: ImageGroup[] = useMemo(() => {
-    return groupImagesByTime(images, burstGapMinutes);
-  }, [images, burstGapMinutes]);
+    return groupImagesByTime(images, appSettings.burstGapMinutes);
+  }, [images, appSettings.burstGapMinutes]);
 
   // Get images for current group/album
   const currentGroupImages = useMemo(() => {
@@ -388,15 +391,19 @@ function AppContent() {
     }
   };
 
-  const handleSettingsSave = (config: ImmichConfig) => {
+  const handleSettingsSave = (config: ImmichConfig, settings: AppSettings) => {
     configService.save(config);
     setImmichConfig(config);
     const service = new ImmichService(config);
     setImmichService(service);
+
+    appSettingsService.save(settings);
+    setAppSettings(settings);
+
     setShowSettings(false);
     setImages([]);
     setCurrentPage(1);
-    showNotification('Immich configured successfully', 'success');
+    showNotification('Settings saved successfully', 'success');
 
     // Navigate to home page
     navigate('/');
@@ -426,10 +433,31 @@ function AppContent() {
 
   const hasContent = images.length > 0 || immichConfig !== null;
 
+  // Global keyboard shortcut for help (? key)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore if typing in an input field
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement
+      ) {
+        return;
+      }
+
+      if (e.key === '?' && hasContent) {
+        e.preventDefault();
+        setShowKeyboardHelp(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [hasContent]);
+
   return (
     <div className={styles.app}>
       <header className={styles.header}>
-        <div className={styles.logo}>
+        <div className={styles.logo} onClick={() => navigate('/')}>
           <div className={styles.logoIcon}>IC</div>
           <h1 className={styles.logoText}>
             Immich<span>Cull</span>
@@ -553,6 +581,7 @@ function AppContent() {
           onClose={() => setShowSettings(false)}
           onSave={handleSettingsSave}
           initialConfig={immichConfig || undefined}
+          initialSettings={appSettings}
         />
       )}
 
@@ -562,6 +591,20 @@ function AppContent() {
           type={notification.type}
           onClose={() => setNotification(null)}
         />
+      )}
+
+      {showKeyboardHelp && (
+        <KeyboardHelp onClose={() => setShowKeyboardHelp(false)} />
+      )}
+
+      {hasContent && (
+        <button
+          className={styles.helpButton}
+          onClick={() => setShowKeyboardHelp(true)}
+          title="Keyboard shortcuts (press ?)"
+        >
+          ?
+        </button>
       )}
     </div>
   );

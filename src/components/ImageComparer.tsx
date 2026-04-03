@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useImageComparer } from '../hooks/useImageComparer';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { ImagePane } from './ImagePane';
-import { KeyboardHelp } from './KeyboardHelp';
 import { ImageItem } from '../types';
 import styles from './ImageComparer.module.css';
 
@@ -15,7 +14,6 @@ interface ImageComparerProps {
 }
 
 export function ImageComparer({ images, startIndex, onDelete, onDeleteComplete, onStatsChange }: ImageComparerProps) {
-  const [showHelp, setShowHelp] = useState(false);
   const comparer = useImageComparer(onDelete, onDeleteComplete);
 
   // Set images when they change (including when more images are loaded)
@@ -45,12 +43,11 @@ export function ImageComparer({ images, startIndex, onDelete, onDeleteComplete, 
     onPrevious: comparer.navigatePrevious,
     onPin: comparer.togglePin,
     onSwap: comparer.swapPanes,
-    onToggleHelp: () => setShowHelp((prev) => !prev),
+    onToggleHelp: () => {}, // No-op - global help button handles this
     onMarkDelete: comparer.toggleMarkForDeletion,
     onCommitDeletions: comparer.commitDeletions,
     onCancelDeletions: comparer.cancelDeletions,
     onResetZoom: comparer.resetViewport,
-    enabled: !showHelp,
   });
 
   const leftImage = comparer.images[comparer.leftIndex] || null;
@@ -157,13 +154,8 @@ export function ImageComparer({ images, startIndex, onDelete, onDeleteComplete, 
               </button>
             </>
           )}
-          <button className={styles.helpButton} onClick={() => setShowHelp((prev) => !prev)}>
-            ?
-          </button>
         </div>
       </div>
-
-      {showHelp && <KeyboardHelp onClose={() => setShowHelp(false)} />}
     </div>
   );
 }

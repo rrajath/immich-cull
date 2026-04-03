@@ -96,6 +96,18 @@ export function AlbumDetailView({
     navigate('/albums');
   };
 
+  // Handle Esc key to go back
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        navigate('/albums');
+      }
+    };
+
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [navigate]);
+
   return (
     <div className={styles.container}>
       <header className={styles.header}>

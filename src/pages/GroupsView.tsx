@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ImageGroup } from '../types';
 import styles from './GroupsView.module.css';
@@ -16,6 +17,18 @@ export function GroupsView({ groups }: GroupsViewProps) {
   const handleBackClick = () => {
     navigate('/');
   };
+
+  // Handle Esc key to go back
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        navigate('/');
+      }
+    };
+
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [navigate]);
 
   return (
     <div className={styles.container}>

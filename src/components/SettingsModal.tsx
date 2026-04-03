@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
+import { AppSettings } from '../services/appSettingsService';
 import styles from './SettingsModal.module.css';
 
 interface SettingsModalProps {
   onClose: () => void;
-  onSave: (config: ImmichConfig) => void;
+  onSave: (config: ImmichConfig, settings: AppSettings) => void;
   initialConfig?: ImmichConfig;
+  initialSettings: AppSettings;
 }
 
 export interface ImmichConfig {
@@ -20,9 +22,13 @@ function formatBytes(bytes: number): string {
   return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
 }
 
-export function SettingsModal({ onClose, onSave, initialConfig }: SettingsModalProps) {
+type TabType = 'connection' | 'assetConfig';
+
+export function SettingsModal({ onClose, onSave, initialConfig, initialSettings }: SettingsModalProps) {
+  const [activeTab, setActiveTab] = useState<TabType>('connection');
   const [url, setUrl] = useState(initialConfig?.url || "");
   const [apiKey, setApiKey] = useState(initialConfig?.apiKey || "");
+  const [burstGapMinutes, setBurstGapMinutes] = useState(initialSettings.burstGapMinutes);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<"success" | "error" | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
@@ -140,7 +146,14 @@ export function SettingsModal({ onClose, onSave, initialConfig }: SettingsModalP
       return;
     }
 
-    onSave({ url, apiKey });
+    onSave({ url, apiKey }, { burstGapMinutes });
+  };
+
+  const handleSaveAppSettings = () => {
+    // For Asset Config tab, we only save app settings
+    // Use existing Immich config or empty values
+    const config = initialConfig || { url: '', apiKey: '' };
+    onSave(config, { burstGapMinutes });
   };
 
   const handleOverlayClick = (e: React.MouseEvent) => {
@@ -153,100 +166,159 @@ export function SettingsModal({ onClose, onSave, initialConfig }: SettingsModalP
     <div className={styles.overlay} onClick={handleOverlayClick}>
       <div className={styles.modal}>
         <div className={styles.header}>
-          <h2 className={styles.title}>Immich Settings</h2>
+          <h2 className={styles.title}>Settings</h2>
           <button className={styles.closeButton} onClick={onClose}>
             ×
           </button>
         </div>
 
+        <div className={styles.tabs}>
+          <button
+            className={`${styles.tab} ${activeTab === 'connection' ? styles.active : ''}`}
+            onClick={() => setActiveTab('connection')}
+          >
+            Connection
+          </button>
+          <button
+            className={`${styles.tab} ${activeTab === 'assetConfig' ? styles.active : ''}`}
+            onClick={() => setActiveTab('assetConfig')}
+          >
+            Asset Config
+          </button>
+        </div>
+
         <div className={styles.content}>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="immich-url">
-              Immich Server URL
-            </label>
-            <input
-              id="immich-url"
-              type="text"
-              className={styles.input}
-              placeholder="https://immich.example.com"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-            />
-            <p className={styles.hint}>Enter your Immich server address (including http:// or https://)</p>
-          </div>
+          {activeTab === 'connection' && (
+            <>
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="immich-url">
+                  Immich Server URL
+                </label>
+                <input
+                  id="immich-url"
+                  type="text"
+                  className={styles.input}
+                  placeholder="https://immich.example.com"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                />
+                <p className={styles.hint}>Enter your Immich server address (including http:// or https://)</p>
+              </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="api-key">
-              API Key
-            </label>
-            <input
-              id="api-key"
-              type="password"
-              className={styles.input}
-              placeholder="Enter your Immich API key"
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-            />
-            <p className={styles.hint}>Create an API key in Immich Settings → Account Settings → API Keys</p>
-          </div>
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor="api-key">
+                  API Key
+                </label>
+                <input
+                  id="api-key"
+                  type="password"
+                  className={styles.input}
+                  placeholder="Enter your Immich API key"
+                  value={apiKey}
+                  onChange={(e) => setApiKey(e.target.value)}
+                />
+                <p className={styles.hint}>Create an API key in Immich Settings → Account Settings → API Keys</p>
+              </div>
 
-          {testResult && (
-            <div className={`${styles.testResult} ${styles[testResult]}`}>
-              {testResult === 'success' ? (
-                <>✓ Connection successful!</>
-              ) : (
-                <>✗ {errorMessage}</>
+              {testResult && (
+                <div className={`${styles.testResult} ${styles[testResult]}`}>
+                  {testResult === 'success' ? (
+                    <>✓ Connection successful!</>
+                  ) : (
+                    <>✗ {errorMessage}</>
+                  )}
+                </div>
               )}
+            </>
+          )}
+
+          {activeTab === 'assetConfig' && (
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="burst-gap">
+                Burst Gap Threshold (minutes)
+              </label>
+              <input
+                id="burst-gap"
+                type="number"
+                min="1"
+                max="1440"
+                className={styles.input}
+                placeholder="30"
+                value={burstGapMinutes}
+                onChange={(e) => setBurstGapMinutes(parseInt(e.target.value) || 30)}
+              />
+              <p className={styles.hint}>
+                Photos taken within this time window will be grouped together as a burst.
+                Default is 30 minutes.
+              </p>
             </div>
           )}
         </div>
 
-        <div className={styles.footer}>
-          <button
-            className={styles.testButton}
-            onClick={handleTest}
-            disabled={testing}
-          >
-            {testing ? 'Testing...' : 'Test Connection'}
-          </button>
-          <p className={styles.corsHint}>
-            Note: Connection test may fail due to CORS. You can skip the test and save anyway.
-          </p>
+        {activeTab === 'connection' && (
+          <div className={styles.footer}>
+            <button
+              className={styles.testButton}
+              onClick={handleTest}
+              disabled={testing}
+            >
+              {testing ? 'Testing...' : 'Test Connection'}
+            </button>
+            <p className={styles.corsHint}>
+              Note: Connection test may fail due to CORS. You can skip the test and save anyway.
+            </p>
 
-          {storageUsage && (
-            <div className={styles.storageInfo}>
-              <div className={styles.storageLabel}>Storage Usage:</div>
-              <div className={styles.storageText}>
-                {formatBytes(storageUsage.usage)} / {formatBytes(storageUsage.quota)} used
-                {storageUsage.quota > 0 && (
-                  <span className={styles.storagePercent}>
-                    {' '}({Math.round((storageUsage.usage / storageUsage.quota) * 100)}%)
-                  </span>
-                )}
+            {storageUsage && (
+              <div className={styles.storageInfo}>
+                <div className={styles.storageLabel}>Storage Usage:</div>
+                <div className={styles.storageText}>
+                  {formatBytes(storageUsage.usage)} / {formatBytes(storageUsage.quota)} used
+                  {storageUsage.quota > 0 && (
+                    <span className={styles.storagePercent}>
+                      {' '}({Math.round((storageUsage.usage / storageUsage.quota) * 100)}%)
+                    </span>
+                  )}
+                </div>
+                <button
+                  className={styles.clearButton}
+                  onClick={handleClearCache}
+                  disabled={clearing}
+                >
+                  {clearing ? 'Clearing...' : 'Clear Cache & Settings'}
+                </button>
               </div>
+            )}
+
+            <div className={styles.actions}>
+              <button className={styles.cancelButton} onClick={onClose}>
+                Cancel
+              </button>
               <button
-                className={styles.clearButton}
-                onClick={handleClearCache}
-                disabled={clearing}
+                className={styles.saveButton}
+                onClick={handleSave}
+                disabled={!url || !apiKey}
               >
-                {clearing ? 'Clearing...' : 'Clear Cache & Settings'}
+                Save Without Testing
               </button>
             </div>
-          )}
-
-          <div className={styles.actions}>
-            <button className={styles.cancelButton} onClick={onClose}>
-              Cancel
-            </button>
-            <button
-              className={styles.saveButton}
-              onClick={handleSave}
-              disabled={!url || !apiKey}
-            >
-              Save Without Testing
-            </button>
           </div>
-        </div>
+        )}
+
+        {activeTab === 'assetConfig' && (
+          <div className={styles.footer}>
+            <div className={styles.actions}>
+              <button className={styles.cancelButton} onClick={onClose}>
+                Cancel
+              </button>
+              <button
+                className={styles.saveButton}
+                onClick={handleSaveAppSettings}
+              >
+                Save Settings
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

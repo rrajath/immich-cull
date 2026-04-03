@@ -92,6 +92,27 @@ export function LibraryPage({
   const startIndex = startIndexParam ? parseInt(startIndexParam, 10) : undefined;
   const [stats, setStats] = useState({ leftIndex: 0, rightIndex: 0, total: 0, markedCount: 0 });
 
+  // Handle Esc key to go back
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (activeGroupId) {
+          navigate('/groups');
+        } else if (albumId) {
+          navigate(`/albums/${albumId}`);
+        } else if (startIndex !== undefined) {
+          navigate('/library');
+        } else {
+          // In thumbnail grid view, go back to home
+          navigate('/');
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [activeGroupId, albumId, startIndex, navigate]);
+
   // Determine if we should show thumbnail grid or comparison view
   // Show thumbnails if: no groupId, no albumId, no startIndex
   const showThumbnails = !activeGroupId && !albumId && startIndex === undefined && getThumbnailUrl;
@@ -101,11 +122,20 @@ export function LibraryPage({
   };
 
   const handleBackToAlbums = () => {
-    navigate('/albums');
+    // Navigate back to the album detail view if albumId is present
+    if (albumId) {
+      navigate(`/albums/${albumId}`);
+    } else {
+      navigate('/albums');
+    }
   };
 
   const handleThumbnailClick = (index: number) => {
     navigate(`/library?startIndex=${index}`);
+  };
+
+  const handleBackToHome = () => {
+    navigate('/');
   };
 
   // Thumbnail grid view
@@ -113,6 +143,9 @@ export function LibraryPage({
     return (
       <div className={styles.container}>
         <div className={styles.header}>
+          <button className={styles.backButton} onClick={handleBackToHome}>
+            ← Back
+          </button>
           <h1 className={styles.title}>Library</h1>
           <div className={styles.stats}>
             {images.length} {images.length === 1 ? 'photo' : 'photos'}
@@ -167,7 +200,7 @@ export function LibraryPage({
           {activeGroupId && (
             <>
               <button className={styles.backButton} onClick={handleBackToGroups}>
-                ← Back to Groups
+                ← Back
               </button>
               <div className={styles.label}>Viewing Group</div>
             </>
@@ -175,12 +208,20 @@ export function LibraryPage({
           {albumId && (
             <>
               <button className={styles.backButton} onClick={handleBackToAlbums}>
-                ← Back to Albums
+                ← Back
               </button>
               <div className={styles.label}>Viewing Album</div>
             </>
           )}
-          {!activeGroupId && !albumId && (
+          {!activeGroupId && !albumId && startIndex !== undefined && (
+            <>
+              <button className={styles.backButton} onClick={() => navigate('/library')}>
+                ← Back
+              </button>
+              <div className={styles.label}>Library</div>
+            </>
+          )}
+          {!activeGroupId && !albumId && startIndex === undefined && (
             <div className={styles.label}>Library</div>
           )}
         </div>

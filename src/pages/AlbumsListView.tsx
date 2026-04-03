@@ -61,6 +61,18 @@ export function AlbumsListView({ albums, getThumbnailUrl }: AlbumsListViewProps)
     navigate('/');
   };
 
+  // Handle Esc key to go back
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        navigate('/');
+      }
+    };
+
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [navigate]);
+
   return (
     <div className={styles.container}>
       <header className={styles.header}>
