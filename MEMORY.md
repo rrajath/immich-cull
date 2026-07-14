@@ -7,7 +7,7 @@ This file tracks progress and implementation details for future Claude Code sess
 **Immich Cull** - A photo culling web application for comparing and selecting the best shots from an Immich photo library. Built with React, TypeScript, and Bun.
 
 **Current Phase**: Phase 3 ✅ Complete
-**Dev Server**: Running on http://localhost:5173/
+**Dev Server**: Running on http://localhost:4200/
 
 ## Phase Progress
 
@@ -389,7 +389,7 @@ immich-cull/
 # Install dependencies
 bun install
 
-# Run dev server (http://localhost:5173)
+# Run dev server (http://localhost:4200)
 bun run dev
 
 # Build for production
@@ -409,7 +409,7 @@ bun run lint
 - **Language**: TypeScript 5.9.3
 - **Build Tool**: Vite 5.4.21
 - **Styling**: CSS Modules
-- **Dev Server**: Currently running on http://localhost:5173/
+- **Dev Server**: Currently running on http://localhost:4200/
 
 ## Git Repository
 

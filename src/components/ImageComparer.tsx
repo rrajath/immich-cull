@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useImageComparer } from '../hooks/useImageComparer';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { ImagePane } from './ImagePane';

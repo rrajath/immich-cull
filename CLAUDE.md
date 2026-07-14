@@ -82,7 +82,7 @@ This project is being developed incrementally across 4 phases. **Always respect 
 
 Development workflow:
 - Install dependencies: `bun install`
-- Run dev server: `bun run dev` (starts on http://localhost:5173)
+- Run dev server: `bun run dev` (starts on http://localhost:4200)
 - Build for production: `bun run build`
 - Preview production build: `bun run preview`
 - Lint code: `bun run lint`

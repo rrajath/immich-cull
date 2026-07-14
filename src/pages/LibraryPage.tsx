@@ -138,14 +138,23 @@ export function LibraryPage({
     navigate('/');
   };
 
+  const handleGroupAssets = () => {
+    navigate('/groups', { state: { images } });
+  };
+
   // Thumbnail grid view
   if (showThumbnails) {
     return (
       <div className={styles.container}>
         <div className={styles.header}>
-          <button className={styles.backButton} onClick={handleBackToHome}>
-            ← Back
-          </button>
+          <div className={styles.headerLeft}>
+            <button className={styles.backButton} onClick={handleBackToHome}>
+              ← Back
+            </button>
+            <button className={styles.groupButton} onClick={handleGroupAssets}>
+              Group Assets
+            </button>
+          </div>
           <h1 className={styles.title}>Library</h1>
           <div className={styles.stats}>
             {images.length} {images.length === 1 ? 'photo' : 'photos'}

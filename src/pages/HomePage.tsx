@@ -27,25 +27,12 @@ export function HomePage({ immichConfigured = false, onNavigateToLibrary }: Home
             }
           }}
         >
-          <div className={styles.icon}>📚</div>
+          <div className={styles.icon}>📸</div>
           <h2 className={styles.optionTitle}>Library</h2>
           <p className={styles.optionDescription}>
             {immichConfigured
               ? 'Browse and compare all assets from Immich'
               : 'Browse and compare all photos side-by-side'}
-          </p>
-        </button>
-
-        <button
-          className={`${styles.option} ${styles.groups}`}
-          onClick={() => navigate('/groups')}
-        >
-          <div className={styles.icon}>📸</div>
-          <h2 className={styles.optionTitle}>Groups</h2>
-          <p className={styles.optionDescription}>
-            {immichConfigured
-              ? 'View assets grouped by time'
-              : 'View photos grouped by time'}
           </p>
         </button>
 

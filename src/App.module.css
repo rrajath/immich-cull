@@ -233,9 +233,10 @@
 }
 
 .helpButton:hover {
-  background: rgba(245, 158, 11, 0.25);
+  background: rgba(245, 158, 11, 1);
   border-color: rgba(245, 158, 11, 0.7);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 30px rgba(245, 158, 11, 0.3);
   transform: scale(1.1);
   opacity: 1;
+  color: #0a0a0a;
 }

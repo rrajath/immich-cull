@@ -475,9 +475,6 @@ function AppContent() {
               >
                 Library
               </button>
-              <button className={styles.navButton} onClick={() => navigate('/groups')}>
-                Groups
-              </button>
               {immichConfig && (
                 <button className={styles.navButton} onClick={() => navigate('/albums')}>
                   Albums

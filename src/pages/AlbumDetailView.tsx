@@ -96,6 +96,10 @@ export function AlbumDetailView({
     navigate('/albums');
   };
 
+  const handleGroupAssets = () => {
+    navigate('/groups', { state: { images } });
+  };
+
   // Handle Esc key to go back
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -111,9 +115,14 @@ export function AlbumDetailView({
   return (
     <div className={styles.container}>
       <header className={styles.header}>
-        <button className={styles.backButton} onClick={handleBackToAlbums}>
-          ← Back to Albums
-        </button>
+        <div className={styles.headerLeft}>
+          <button className={styles.backButton} onClick={handleBackToAlbums}>
+            ← Back
+          </button>
+          <button className={styles.groupButton} onClick={handleGroupAssets}>
+            Group Assets
+          </button>
+        </div>
         <h1 className={styles.title}>{albumName || 'Album'}</h1>
         <div className={styles.stats}>
           {totalCount ? `${images.length}/${totalCount} images loaded` : `${images.length} ${images.length === 1 ? 'photo' : 'photos'}`}
