@@ -1,84 +1,71 @@
 # Immich Cull
 
-A professional photo culling tool for comparing and selecting the best shots from your photo library.
+A fast, keyboard-driven tool for culling duplicate and near-duplicate photos from an [Immich](https://immich.app) photo library.
 
-## Current Status: Phase 1 Complete ✓
+## Problem
 
-Phase 1 implements core image comparison functionality with local files only (no Immich integration yet).
+Photo libraries — especially from burst mode or multi-shot sessions — accumulate near-identical photos: five shots of the same smile, three attempts at the same landscape. Sorting through them one at a time in a general-purpose photo app is slow, and there's no good way to compare two similar shots side by side, zoomed in, to decide which one is sharper or better framed. Immich Cull solves this by grouping photos taken close together in time and giving you a dedicated side-by-side comparison view with synchronized zoom/pan, so you can quickly decide what to keep and queue the rest for deletion — without touching your library until you confirm.
 
-### Features Implemented
+## Features
 
-- **Side-by-side image comparison**: Compare two images simultaneously
-- **Keyboard-driven navigation**: Fast workflow without touching the mouse
-  - `←` / `→` : Navigate through images
-  - `P` : Pin/unpin an image for comparison
-  - `S` : Swap left and right panes
-  - `?` : Show keyboard shortcuts help
-- **Synchronized zoom & pan**: Zoom and pan are mirrored across both images
-  - Mouse wheel to zoom
-  - Click and drag to pan
-- **Image pinning**: Lock one image while navigating through others
-- **Dark room aesthetic**: Professional UI optimized for focusing on your images
+- **Side-by-side comparison**: Compare two photos at once with synchronized zoom and pan
+- **Pinned comparison**: Pin one photo as a reference while cycling through others to compare against it
+- **Burst grouping**: Photos are automatically clustered by timestamp proximity (using EXIF `dateTimeOriginal`) so near-duplicates are grouped together
+- **Keyboard-centric workflow**: Every action (pin, swap, mark for deletion, skip, navigate, reset zoom) is mapped to a keyboard shortcut
+- **Non-destructive review queue**: Mark photos for deletion, review your queue, then commit or cancel — nothing is deleted from Immich until you confirm
+- **Immich integration**: Connects directly to your Immich instance via its REST API to browse albums and delete assets server-side
+- **Album-based workflow**: Browse albums, view a thumbnail grid, and jump straight into comparison mode at any photo
 
-## Getting Started
+## Tech Stack
+
+- **Runtime**: [Bun](https://bun.sh)
+- **Framework**: React 18 + TypeScript
+- **Routing**: React Router
+- **Build tool**: Vite
+- **Backend integration**: [`@immich/sdk`](https://www.npmjs.com/package/@immich/sdk) against the Immich REST API
+- **Styling**: CSS Modules
+
+## Setup
 
 ### Prerequisites
 
-- [Bun](https://bun.sh) JavaScript runtime
+- [Bun](https://bun.sh) — install with `curl -fsSL https://bun.sh/install | bash`
+- A running [Immich](https://immich.app) instance and an API key for it (generate one from Immich under Account Settings → API Keys)
 
-### Installation
+### Clone and install
 
 ```bash
-# Install dependencies
+git clone git@github.com:rrajath/immich-cull.git
+cd immich-cull
 bun install
 ```
 
-### Running the Application
+### Run locally
 
 ```bash
-# Start development server
 bun run dev
 ```
 
-Open http://localhost:4200 in your browser.
+Open http://localhost:4200 in your browser. On first launch, open Settings and enter your Immich instance URL and API key — these are stored in your browser's local storage.
 
-### Usage
+### Other commands
 
-1. **Load images**: Click "Load Images" or drag and drop photos onto the dropzone
-2. **Navigate**: Use arrow keys to move through your images
-3. **Pin for comparison**: Press `P` to pin the current left image
-4. **Compare**: With an image pinned, use arrow keys to cycle through others for comparison
-5. **Zoom**: Scroll to zoom in/out on both images simultaneously
-6. **Pan**: Click and drag to pan around zoomed images
-7. **Swap**: Press `S` to swap the left and right images
+```bash
+bun run build     # type-check and build for production
+bun run preview   # preview the production build locally
+bun run lint      # lint the codebase
+```
 
 ## Project Structure
 
 ```
 src/
-├── components/       # React components (ImagePane, ImageComparer, KeyboardHelp)
-├── hooks/           # Custom React hooks (useImageComparer, useKeyboardShortcuts)
-├── services/        # Image source abstraction layer
-├── types/           # TypeScript type definitions
-└── utils/           # Utility functions
+├── components/       # React components (ImagePane, ImageComparer, KeyboardHelp, ...)
+├── hooks/            # Custom React hooks (useImageComparer, useKeyboardShortcuts, ...)
+├── services/         # Immich API integration and image source abstraction
+├── types/            # TypeScript type definitions
+└── utils/            # Utility functions (burst grouping, EXIF parsing, ...)
 ```
-
-## Roadmap
-
-- **Phase 1** (Current): ✅ Local file comparison with keyboard navigation and synchronized zoom/pan
-- **Phase 2**: Time-based burst grouping and non-destructive review queue
-- **Phase 3**: Immich API integration
-- **Phase 4**: Docker deployment
-
-See [CLAUDE.md](./CLAUDE.md) for detailed architecture and development guidance.
-
-## Tech Stack
-
-- **Runtime**: Bun
-- **Framework**: React 18 + TypeScript
-- **Build Tool**: Vite
-- **Styling**: CSS Modules
-- **UI Design**: Professional dark room aesthetic with IBM Plex Mono typography
 
 ## License
 
